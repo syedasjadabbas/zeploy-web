@@ -1146,10 +1146,10 @@ export function Team() {
                       rel="noopener noreferrer"
                       aria-label={`${m.name} on ${l.label}`}
                       onClick={() => trackGAEvent(l.label === "LinkedIn" ? "linkedin_click" : "contact_click", { button_text: `${m.name} ${l.label}` })}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border-strong px-3 text-[13px] text-text-muted transition-colors hover:border-text-heading hover:bg-text-heading hover:text-on-primary"
+                      title={l.label}
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-text-muted transition-[color,background-color,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-text-heading hover:bg-text-heading hover:text-on-primary"
                     >
-                      <Icon className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">{l.label}</span>
+                      <Icon className="h-4 w-4" />
                     </a>
                   </li>
                 );
