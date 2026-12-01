@@ -8,9 +8,10 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Plus, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
+import { services as serviceData } from "@/data/services";
 import { trackGAEvent } from "../../lib/analytics";
 import imgAsjad from "@/assets/images/asjad.webp";
 import imgAsad from "@/assets/images/asad.webp";
@@ -617,46 +618,148 @@ const services = [
   { slug: "cloud-solutions", name: "Cloud solutions", desc: "Infrastructure as code and CI/CD for reliable deployment." },
   { slug: "startup-mvp", name: "Startup MVPs", desc: "A solid first version in weeks, built to grow with you." },
 ];
+type ServiceItem = (typeof services)[number];
+
+/** What a visitor sees for one service: summary, deliverables, stack and a link to the full page. */
+function ServiceDetail({ s, i }: { s: ServiceItem; i: number }) {
+  const full = serviceData.find((x) => x.slug === s.slug);
+  const deliverables = full?.deliverables.slice(0, 5) ?? [];
+  const stack = full?.stack.slice(0, 8) ?? [];
+  return (
+    <div>
+      <p className="hidden font-mono text-[12px] tabular-nums text-text-subtle lg:block">
+        {pad(i + 1)} <span className="text-text-subtle/60">/ {pad(services.length)}</span>
+      </p>
+      <h3 className="hidden font-display text-[36px] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading lg:mt-5 lg:block xl:text-[44px]">{s.name}</h3>
+      <p className="text-[16px] leading-relaxed text-text-muted lg:mt-4 lg:text-[17px]">{s.desc}</p>
+
+      {deliverables.length > 0 && (
+        <div className="mt-8">
+          <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">What you get</p>
+          <ul className="mt-4 space-y-3">
+            {deliverables.map((d) => (
+              <li key={d} className="flex gap-3 text-[15px] leading-snug text-text">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
+                {d}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {stack.length > 0 && (
+        <div className="mt-8 flex flex-wrap gap-2">
+          {stack.map((t) => (
+            <span key={t} className="rounded-full border border-border-strong px-3 py-1.5 text-[13px] text-text-muted">{t}</span>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-6">
+        <Link
+          to="/services/$slug"
+          params={{ slug: s.slug }}
+          onClick={() => trackGAEvent("service_click", { button_text: s.name, page: `/services/${s.slug}` })}
+          className="group/link inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-text-heading"
+        >
+          Explore {s.name.toLowerCase()}
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1" />
+        </Link>
+        <a
+          href="#contact"
+          onClick={(e) => {
+            const el = document.getElementById("contact");
+            if (!el) return;
+            e.preventDefault();
+            window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" });
+            trackGAEvent("contact_click", { button_text: `Services ${s.name}` });
+          }}
+          className="inline-flex min-h-[44px] items-center text-[15px] text-text-subtle transition-colors hover:text-text-heading"
+        >
+          Discuss your project
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export function Services() {
+  const [active, setActive] = useState(0);
+  const reduce = useReducedMotion();
+  const current = services[active];
+
   return (
     <Section id="services">
-      <div className="grid gap-14 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-20">
         <div>
-          <div className="lg:sticky lg:top-32">
-            <Eyebrow>What we do</Eyebrow>
-            <RevealTitle text="Six things, done *properly.*" className={`mt-6 ${titleCls}`} />
-            <motion.p {...reveal} className="mt-8 max-w-[360px] text-base leading-relaxed text-text-muted">
-              From the first version to production at scale, one team owns the whole build.
-            </motion.p>
-          </div>
+          <Eyebrow>What we do</Eyebrow>
+          <RevealTitle text="Six things, done *properly.*" className={`mt-6 ${titleCls}`} />
         </div>
-        <div className="border-t border-border">
-          {services.map((s, i) => (
-            <motion.div
-              key={s.slug}
-              initial={{ opacity: 0, x: 48 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.8, ease: EASE, delay: (i % 3) * 0.05 }}
-            >
-              <Link
-                to="/services/$slug"
-                params={{ slug: s.slug }}
-                onClick={() => trackGAEvent("service_click", { button_text: s.name, page: `/services/${s.slug}` })}
-                className="group grid grid-cols-[44px_minmax(0,1fr)_28px] items-start gap-x-4 border-b border-border py-8 md:py-10"
-              >
-                <span className="pt-2 font-mono text-[13px] text-text-subtle">{String(i + 1).padStart(2, "0")}</span>
-                <span>
-                  <span className="block font-display font-medium tracking-[-0.03em] text-[32px] leading-[1.05] text-text-heading transition-transform duration-500 group-hover:translate-x-2 md:text-[42px]">
+        <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
+          From the first version to production at scale, one team owns the whole build. Pick a service to see what is included.
+        </motion.p>
+      </div>
+
+      <div className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 xl:gap-24">
+        {/* Service list. On phones each row opens in place. */}
+        <ul className="border-t border-border">
+          {services.map((s, i) => {
+            const isActive = i === active;
+            return (
+              <li key={s.slug} className="border-b border-border">
+                <button
+                  type="button"
+                  onClick={() => setActive(i)}
+                  onMouseEnter={() => window.matchMedia("(min-width: 1024px)").matches && setActive(i)}
+                  onFocus={() => window.matchMedia("(min-width: 1024px)").matches && setActive(i)}
+                  aria-expanded={isActive}
+                  aria-controls={`service-${s.slug}`}
+                  className="group grid w-full grid-cols-[40px_minmax(0,1fr)_28px] items-center gap-x-4 py-6 text-left md:py-7"
+                >
+                  <span className={`font-mono text-[12px] tabular-nums transition-colors ${isActive ? "text-text-heading" : "text-text-subtle"}`}>{pad(i + 1)}</span>
+                  <span
+                    className={`font-display text-[28px] font-medium leading-[1.1] tracking-[-0.03em] transition-[color,transform] duration-300 md:text-[36px] xl:text-[42px] ${
+                      isActive ? "text-text-heading lg:translate-x-2" : "text-text-subtle group-hover:text-text-heading"
+                    }`}
+                  >
                     {s.name}
                   </span>
-                  <span className="mt-3 block max-w-[460px] text-[15px] leading-relaxed text-text-muted md:text-base">{s.desc}</span>
-                </span>
-                <ArrowUpRight className="mt-3 h-6 w-6 text-text-subtle transition-all duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-text-heading" />
-              </Link>
+                  <span className="flex justify-end">
+                    <Plus className={`h-5 w-5 text-text-subtle transition-transform duration-300 lg:hidden ${isActive ? "rotate-45 text-text-heading" : ""}`} />
+                    <ArrowRight
+                      className={`hidden h-5 w-5 transition-[opacity,transform] duration-300 lg:block ${isActive ? "translate-x-0 text-text-heading opacity-100" : "-translate-x-2 opacity-0"}`}
+                    />
+                  </span>
+                </button>
+                {/* phones and tablets */}
+                <div
+                  id={`service-${s.slug}`}
+                  className={`grid transition-[grid-template-rows] duration-500 ease-out lg:hidden ${isActive ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pb-8 pl-14">
+                      <ServiceDetail s={s} i={i} />
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Desktop: details of the selected service */}
+        <div className="hidden lg:block">
+          <div className="sticky top-[110px] rounded-2xl border border-border bg-surface/50 p-10 xl:p-12">
+            <motion.div
+              key={current.slug}
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE }}
+              aria-live="polite"
+            >
+              <ServiceDetail s={current} i={active} />
             </motion.div>
-          ))}
+          </div>
         </div>
       </div>
     </Section>
