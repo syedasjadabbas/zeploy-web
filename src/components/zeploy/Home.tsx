@@ -8,8 +8,8 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import { trackGAEvent } from "../../lib/analytics";
 import imgAsjad from "@/assets/images/asjad.webp";
@@ -221,58 +221,171 @@ const work = [
 const pad = (n: number) => String(n).padStart(2, "0");
 type WorkItem = (typeof work)[number];
 
-function ProjectDialog({ item, onClose, onPrev, onNext }: { item: WorkItem | null; onClose: () => void; onPrev: () => void; onNext: () => void }) {
+const metaLabel = "text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle";
+
+/** Splits "Reduced processing time by 50%" into a headline figure and the sentence. */
+function splitOutcome(o: string) {
+  const m = o.match(/\d+(?:\.\d+)?\s?(?:%|x|×)/i);
+  return m ? { figure: m[0].replace(/\s/g, ""), text: o } : { figure: null, text: o };
+}
+
+function ProjectDialog({
+  item,
+  next,
+  position,
+  total,
+  onClose,
+  onPrev,
+  onNext,
+  onContact,
+}: {
+  item: WorkItem | null;
+  next: WorkItem | null;
+  position: number;
+  total: number;
+  onClose: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onContact: () => void;
+}) {
   const d = item ? projects.find((x) => x.name === item.name) : undefined;
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // Start each project at the top.
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [item?.name]);
+
+  const iconBtn =
+    "flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-text-heading transition-colors hover:bg-surface focus-visible:bg-surface";
+
   return (
     <Dialog open={!!item} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-[1000px] gap-0 overflow-y-auto rounded-xl border-border bg-bg p-0 text-text sm:rounded-xl">
+      <DialogContent
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") onNext();
+          if (e.key === "ArrowLeft") onPrev();
+        }}
+        className="flex h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[1200px] flex-col gap-0 overflow-hidden rounded-2xl border-border-strong/60 bg-bg p-0 text-text sm:rounded-2xl md:h-[calc(100dvh-48px)] [&>button:last-child]:hidden"
+      >
         {item && (
           <>
-            <img src={item.image} alt={`${item.name}, ${item.kind}`} width="1024" height="683" className="aspect-[16/9] max-h-[46vh] w-full object-cover object-top" />
-            <div className="grid gap-10 p-6 md:grid-cols-[1.4fr_1fr] md:p-10">
-              <div>
-                <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">{item.industry}</p>
-                <DialogTitle className="mt-3 font-display text-[36px] font-medium leading-none tracking-[-0.03em] text-text-heading md:text-[48px]">{item.name}</DialogTitle>
-                <p className="mt-2 text-base text-text-muted">{item.kind}</p>
-                {d && <DialogDescription className="mt-6 text-base leading-relaxed text-text">{d.desc}</DialogDescription>}
-                {d?.outcomes && d.outcomes.length > 0 && (
-                  <ul className="mt-8 space-y-3 border-t border-border pt-6">
-                    {d.outcomes.map((o) => (
-                      <li key={o} className="font-display text-[20px] font-medium tracking-[-0.02em] text-text-heading">{o}</li>
-                    ))}
-                  </ul>
-                )}
+            {/* Top bar */}
+            <div className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border px-5 md:px-8">
+              <p className="flex min-w-0 items-center gap-3 text-[13px] text-text-subtle">
+                <span className="whitespace-nowrap font-mono tabular-nums text-text-heading">
+                  {pad(position)} <span className="text-text-subtle">/ {pad(total)}</span>
+                </span>
+                <span aria-hidden="true" className="h-3 w-px bg-border-strong" />
+                <span className="truncate">{item.industry}</span>
+              </p>
+              <div className="flex shrink-0 items-center gap-2">
+                <button type="button" onClick={onPrev} aria-label="Previous project" className={iconBtn}>
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={onNext} aria-label="Next project" className={iconBtn}>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <span aria-hidden="true" className="mx-1 h-6 w-px bg-border" />
+                <DialogClose aria-label="Close" className={iconBtn}>
+                  <X className="h-4 w-4" />
+                </DialogClose>
               </div>
-              <div className="space-y-8">
-                {d?.features && d.features.length > 0 && (
+            </div>
+
+            {/* Scrolling body */}
+            <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin]">
+              <div className="px-5 pb-10 pt-10 md:px-12 md:pt-14">
+                <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16">
                   <div>
-                    <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">Key features</p>
-                    <ul className="mt-3 space-y-2">
-                      {d.features.map((f) => (
-                        <li key={f} className="border-b border-border pb-2 text-[15px] text-text">{f}</li>
-                      ))}
-                    </ul>
+                    <DialogTitle className="font-display text-[44px] font-medium leading-[0.95] tracking-[-0.04em] text-text-heading md:text-[64px] xl:text-[76px]">
+                      {item.name}
+                    </DialogTitle>
+                    <p className="mt-4 text-[17px] text-text-muted md:text-[19px]">{item.kind}</p>
                   </div>
-                )}
-                {d?.tech && d.tech.length > 0 && (
                   <div>
-                    <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">Built with</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {d.tech.map((t) => (
-                        <span key={t} className="rounded-[6px] border border-border px-3 py-1.5 text-[13px] text-text">{t}</span>
-                      ))}
+                    {d && <DialogDescription className="text-[16px] leading-relaxed text-text">{d.desc}</DialogDescription>}
+                    <button
+                      type="button"
+                      onClick={onContact}
+                      className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-6 text-[14px] font-medium text-on-primary transition-colors hover:bg-primary-hover"
+                    >
+                      Start a similar project <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Full screenshot, never cropped */}
+                <div className="mt-10 overflow-hidden rounded-xl border border-border bg-surface md:mt-14">
+                  <img src={item.image} alt={`${item.name}, ${item.kind}`} width="1024" height="683" decoding="async" className="block h-auto w-full" />
+                </div>
+
+                {d?.outcomes && d.outcomes.length > 0 && (
+                  <div className="mt-14">
+                    <p className={metaLabel}>Results</p>
+                    <div className={`mt-5 grid gap-4 ${d.outcomes.length > 1 ? "md:grid-cols-2" : ""}`}>
+                      {d.outcomes.map((o) => {
+                        const { figure, text } = splitOutcome(o);
+                        return (
+                          <div key={o} className="rounded-xl border border-border bg-surface p-6 md:p-8">
+                            {figure && (
+                              <p className="font-display text-[48px] font-medium leading-none tracking-[-0.04em] text-text-heading md:text-[64px]">{figure}</p>
+                            )}
+                            <p className={figure ? "mt-3 text-[15px] text-text-muted" : "font-display text-[22px] font-medium tracking-[-0.02em] text-text-heading"}>{text}</p>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
+
+                <div className="mt-14 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+                  {d?.features && d.features.length > 0 && (
+                    <div>
+                      <p className={metaLabel}>Key features</p>
+                      <ol className="mt-5 grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
+                        {d.features.map((f, i) => (
+                          <li key={f} className="flex items-baseline gap-4 border-b border-border py-4">
+                            <span className="font-mono text-[12px] tabular-nums text-text-subtle">{pad(i + 1)}</span>
+                            <span className="text-[16px] text-text-heading">{f}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                  {d?.tech && d.tech.length > 0 && (
+                    <div>
+                      <p className={metaLabel}>Built with</p>
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {d.tech.map((t) => (
+                          <span key={t} className="rounded-full border border-border-strong px-4 py-2 text-[14px] text-text">{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="flex items-center justify-between border-t border-border px-6 py-4 md:px-10">
-              <button type="button" onClick={onPrev} className="inline-flex min-h-[44px] items-center gap-2 text-sm text-text-muted hover:text-text-heading">
-                <ArrowLeft className="h-4 w-4" /> Previous
-              </button>
-              <button type="button" onClick={onNext} className="inline-flex min-h-[44px] items-center gap-2 text-sm text-text-muted hover:text-text-heading">
-                Next <ArrowRight className="h-4 w-4" />
-              </button>
+
+              {/* Next project */}
+              {next && next.name !== item.name && (
+                <button
+                  type="button"
+                  onClick={onNext}
+                  className="group flex w-full items-center justify-between gap-6 border-t border-border px-5 py-8 text-left transition-colors hover:bg-surface md:px-12 md:py-10"
+                >
+                  <span className="min-w-0">
+                    <span className={metaLabel}>Next project</span>
+                    <span className="mt-3 flex items-center gap-3 font-display text-[32px] font-medium leading-none tracking-[-0.03em] text-text-heading md:text-[44px]">
+                      <span className="truncate">{next.name}</span>
+                      <ArrowRight className="h-7 w-7 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" />
+                    </span>
+                    <span className="mt-2 block truncate text-[15px] text-text-muted">{next.kind}</span>
+                  </span>
+                  <span className="hidden w-[220px] shrink-0 overflow-hidden rounded-lg border border-border md:block">
+                    <img src={`/projects/mobile/${next.image.split("/").pop()}`} alt="" loading="lazy" width="600" height="400" className="aspect-[3/2] w-full object-cover object-top" />
+                  </span>
+                </button>
+              )}
             </div>
           </>
         )}
@@ -474,7 +587,23 @@ export function Work() {
         )}
       </Wrap>
 
-      <ProjectDialog item={openIdx < 0 ? null : list[openIdx]} onClose={() => setOpenName(null)} onPrev={() => step(-1)} onNext={() => step(1)} />
+      <ProjectDialog
+        item={openIdx < 0 ? null : list[openIdx]}
+        next={openIdx < 0 ? null : list[(openIdx + 1) % list.length]}
+        position={openIdx + 1}
+        total={list.length}
+        onClose={() => setOpenName(null)}
+        onPrev={() => step(-1)}
+        onNext={() => step(1)}
+        onContact={() => {
+          setOpenName(null);
+          trackGAEvent("contact_click", { button_text: "Start a similar project" });
+          setTimeout(() => {
+            const el = document.getElementById("contact");
+            if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" });
+          }, 250);
+        }}
+      />
     </section>
   );
 }
@@ -784,30 +913,30 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
         <motion.form {...reveal} onSubmit={handleSubmit} className="grid gap-9 rounded-3xl border border-border bg-surface/60 p-7 md:p-10">
           <div className="grid gap-9 sm:grid-cols-2">
             <div>
-              <label htmlFor="form-name" className={label}>Name</label>
+              <label htmlFor="form-name" className={metaLabel}>Name</label>
               <input id="form-name" required value={formData.name} onChange={set("name")} type="text" autoComplete="name" className={field} />
             </div>
             <div>
-              <label htmlFor="form-email" className={label}>Email</label>
+              <label htmlFor="form-email" className={metaLabel}>Email</label>
               <input id="form-email" required value={formData.email} onChange={set("email")} type="email" autoComplete="email" className={field} />
             </div>
           </div>
           <div>
-            <label htmlFor="form-company" className={label}>Company (optional)</label>
+            <label htmlFor="form-company" className={metaLabel}>Company (optional)</label>
             <input id="form-company" value={formData.company} onChange={set("company")} type="text" autoComplete="organization" className={field} />
           </div>
           <div className="grid gap-9 sm:grid-cols-2">
             <div>
-              <label htmlFor="form-type" className={label}>Project type (optional)</label>
+              <label htmlFor="form-type" className={metaLabel}>Project type (optional)</label>
               <input id="form-type" value={formData.type} onChange={set("type")} type="text" className={field} />
             </div>
             <div>
-              <label htmlFor="form-budget" className={label}>Budget (optional)</label>
+              <label htmlFor="form-budget" className={metaLabel}>Budget (optional)</label>
               <input id="form-budget" value={formData.budget} onChange={set("budget")} type="text" className={field} />
             </div>
           </div>
           <div>
-            <label htmlFor="form-message" className={label}>About the project</label>
+            <label htmlFor="form-message" className={metaLabel}>About the project</label>
             <textarea id="form-message" required value={formData.message} onChange={set("message")} rows={4} className={`${field} resize-none`} />
           </div>
           <div role="status" aria-live="polite" className="-my-3 min-h-[20px] text-sm">
