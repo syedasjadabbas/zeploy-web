@@ -10,7 +10,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Rocket, ShoppingBag, Smartphone, Store, Truck, UtensilsCrossed, X } from "lucide-react";
+import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Mail, MessageCircle, Rocket, ShoppingBag, Smartphone, Store, Truck, UtensilsCrossed, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import { services as serviceData } from "@/data/services";
@@ -1202,15 +1202,46 @@ export function MorePages() {
 
 /* ---------- CONTACT ---------- */
 const field =
-  "w-full border-0 border-b border-border-strong bg-transparent px-0 py-3.5 text-lg text-text-heading placeholder:text-text-subtle focus:border-text-heading focus:outline-none focus:ring-0 transition-colors";
-const label = "block text-[12px] font-medium uppercase tracking-[0.16em] text-text-subtle";
+  "w-full rounded-xl border border-border-strong bg-bg px-4 py-3.5 text-[16px] text-text-heading placeholder:text-text-subtle/70 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none focus:ring-0";
+const fieldLabel = "mb-2 block text-[14px] font-medium text-text";
+
+const projectTypes = ["Website or web app", "Mobile app", "SaaS product", "AI & automation", "Hosting & cloud", "First version (MVP)", "Not sure yet"];
+const budgets = ["Under $5k", "$5k to $15k", "$15k to $50k", "$50k+", "Not sure yet"];
+
+const nextSteps = [
+  { title: "We read your message", text: "Someone from the team reads it and replies to you personally." },
+  { title: "A free consultation", text: "A short call to understand your business and what you need." },
+  { title: "A clear plan", text: "Scope, timeline and quote, so you can decide with confidence." },
+];
+
+function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 text-[14px] transition-colors ${
+        selected ? "border-text-heading bg-text-heading text-on-primary" : "border-border-strong text-text-muted hover:border-text-subtle hover:text-text-heading"
+      }`}
+    >
+      {selected && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
+      {children}
+    </button>
+  );
+}
 
 export function Contact({ projectType = "", title = "Have a project *in mind?*" }: { projectType?: string; title?: string }) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const empty = { name: "", email: "", company: "", budget: "", type: projectType, message: "" };
   const [formData, setFormData] = useState(empty);
-  const set = (k: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setFormData({ ...formData, [k]: e.target.value });
+  const [sentTo, setSentTo] = useState({ name: "", email: "" });
+  const set = (k: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setFormData((f) => ({ ...f, [k]: value }));
+  };
+  const toggle = (k: "type" | "budget", v: string) => setFormData((f) => ({ ...f, [k]: f[k] === v ? "" : v }));
+  // A detail page can pass its own project type; show it as an extra choice.
+  const typeChoices = projectType && !projectTypes.includes(projectType) ? [projectType, ...projectTypes] : projectTypes;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1223,6 +1254,7 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
       });
       if (response.ok) {
         setStatus("success");
+        setSentTo({ name: formData.name, email: formData.email });
         trackGAEvent("form_submit", { button_text: "Send enquiry", budget: formData.budget, project_type: formData.type, page: window.location.pathname });
         setFormData(empty);
       } else {
@@ -1234,25 +1266,50 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
   };
 
   return (
-    <Section id="contact" className="md:py-44">
-      <div className="grid gap-16 lg:grid-cols-[1fr_1fr] lg:gap-24">
+    <Section id="contact" className="md:py-40">
+      <div className="grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
+        {/* Left: invitation, what happens next, direct contact */}
         <div>
           <Eyebrow>Contact</Eyebrow>
-          <RevealTitle text={title} className="mt-6 font-display font-medium tracking-[-0.03em] text-[52px] leading-[0.98] text-text-heading md:text-[84px] lg:text-[96px]" />
-          <motion.p {...reveal} className="mt-8 max-w-[420px] text-lg leading-relaxed text-text-muted">
-            Tell us what you are building, and we will take it from there.
+          <RevealTitle text={title} className="mt-6 font-display text-[48px] font-medium leading-[0.98] tracking-[-0.03em] text-text-heading md:text-[72px] lg:text-[84px]" />
+          <motion.p {...reveal} className="mt-7 max-w-[440px] text-lg leading-relaxed text-text-muted">
+            Tell us what you are building. You do not need a technical brief, just a few lines in your own words.
           </motion.p>
-          <motion.div {...reveal} className="mt-12 space-y-3">
+
+          <motion.div {...reveal} className="mt-12">
+            <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">What happens next</p>
+            <ol className="mt-5 space-y-5">
+              {nextSteps.map((s, i) => (
+                <li key={s.title} className="flex gap-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-strong font-mono text-[12px] text-text-heading">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="text-[16px] font-medium text-text-heading">{s.title}</p>
+                    <p className="mt-0.5 text-[15px] leading-relaxed text-text-muted">{s.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </motion.div>
+
+          <motion.div {...reveal} className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
             <a
               href={`mailto:${EMAIL}`}
               onClick={() => {
                 trackGAEvent("email_click", { button_text: "Contact email" });
                 trackGAEvent("contact_click", { button_text: "Contact email" });
               }}
-              className="group flex min-h-[44px] items-center gap-2 break-all font-display font-medium tracking-[-0.03em] text-[24px] text-text-heading md:text-[30px]"
+              className="group flex items-center gap-4 rounded-2xl border border-border p-4 transition-colors hover:border-border-strong hover:bg-surface"
             >
-              {EMAIL}
-              <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-text-heading">
+                <Mail className="h-5 w-5" strokeWidth={1.6} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] text-text-subtle">Email us</span>
+                <span className="block truncate text-[15px] font-medium text-text-heading">{EMAIL}</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text-heading" />
             </a>
             <a
               href={WHATSAPP}
@@ -1262,51 +1319,114 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
                 trackGAEvent("whatsapp_click", { button_text: "Contact WhatsApp" });
                 trackGAEvent("book_call_click", { button_text: "Contact WhatsApp" });
               }}
-              className="group flex min-h-[44px] items-center gap-2 font-display font-medium tracking-[-0.03em] text-[24px] text-text-heading md:text-[30px]"
+              className="group flex items-center gap-4 rounded-2xl border border-border p-4 transition-colors hover:border-border-strong hover:bg-surface"
             >
-              WhatsApp
-              <ArrowUpRight className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-text-heading">
+                <MessageCircle className="h-5 w-5" strokeWidth={1.6} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] text-text-subtle">Prefer to chat?</span>
+                <span className="block text-[15px] font-medium text-text-heading">Message on WhatsApp</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text-heading" />
             </a>
           </motion.div>
         </div>
 
-        <motion.form {...reveal} onSubmit={handleSubmit} className="grid gap-9 rounded-3xl border border-border bg-surface/60 p-7 md:p-10">
-          <div className="grid gap-9 sm:grid-cols-2">
-            <div>
-              <label htmlFor="form-name" className={metaLabel}>Name</label>
-              <input id="form-name" required value={formData.name} onChange={set("name")} type="text" autoComplete="name" className={field} />
+        {/* Right: the form */}
+        <motion.div {...reveal} className="rounded-3xl border border-border bg-surface/60 p-6 sm:p-8 md:p-10">
+          {status === "success" ? (
+            <div role="status" aria-live="polite" className="flex min-h-[520px] flex-col items-start justify-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-text-heading text-on-primary">
+                <Check className="h-6 w-6" strokeWidth={2.5} />
+              </span>
+              <p className="mt-8 font-display text-[36px] font-medium leading-tight tracking-[-0.03em] text-text-heading md:text-[44px]">
+                Thank you{sentTo.name ? `, ${sentTo.name.split(" ")[0]}` : ""}.
+              </p>
+              <p className="mt-4 max-w-[420px] text-[16px] leading-relaxed text-text-muted">
+                Your enquiry has been sent. We will reply to <span className="text-text-heading">{sentTo.email}</span> to arrange a free consultation.
+              </p>
+              <button type="button" onClick={() => setStatus("idle")} className={`${btnSecondary} mt-10`}>
+                Send another enquiry
+              </button>
             </div>
-            <div>
-              <label htmlFor="form-email" className={metaLabel}>Email</label>
-              <input id="form-email" required value={formData.email} onChange={set("email")} type="email" autoComplete="email" className={field} />
-            </div>
-          </div>
-          <div>
-            <label htmlFor="form-company" className={metaLabel}>Company (optional)</label>
-            <input id="form-company" value={formData.company} onChange={set("company")} type="text" autoComplete="organization" className={field} />
-          </div>
-          <div className="grid gap-9 sm:grid-cols-2">
-            <div>
-              <label htmlFor="form-type" className={metaLabel}>Project type (optional)</label>
-              <input id="form-type" value={formData.type} onChange={set("type")} type="text" className={field} />
-            </div>
-            <div>
-              <label htmlFor="form-budget" className={metaLabel}>Budget (optional)</label>
-              <input id="form-budget" value={formData.budget} onChange={set("budget")} type="text" className={field} />
-            </div>
-          </div>
-          <div>
-            <label htmlFor="form-message" className={metaLabel}>About the project</label>
-            <textarea id="form-message" required value={formData.message} onChange={set("message")} rows={4} className={`${field} resize-none`} />
-          </div>
-          <div role="status" aria-live="polite" className="-my-3 min-h-[20px] text-sm">
-            {status === "success" && <p className="text-text-heading">Thank you. Your enquiry has been sent.</p>}
-            {status === "error" && <p className="text-destructive">The enquiry could not be sent. Please try again or email us.</p>}
-          </div>
-          <button type="submit" disabled={status === "loading"} className={`${btnPrimary} w-full disabled:opacity-60`}>
-            {status === "loading" ? "Sending…" : "Send enquiry"}
-          </button>
-        </motion.form>
+          ) : (
+            <form onSubmit={handleSubmit} className="grid gap-7">
+              <div>
+                <p className="font-display text-[26px] font-medium tracking-[-0.02em] text-text-heading">Start a project</p>
+                <p className="mt-1 text-[14px] text-text-subtle">Takes about two minutes. Fields marked * are required.</p>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="form-name" className={fieldLabel}>Your name *</label>
+                  <input id="form-name" required value={formData.name} onChange={set("name")} type="text" autoComplete="name" placeholder="Jane Smith" className={field} />
+                </div>
+                <div>
+                  <label htmlFor="form-email" className={fieldLabel}>Email *</label>
+                  <input id="form-email" required value={formData.email} onChange={set("email")} type="email" autoComplete="email" placeholder="jane@company.com" className={field} />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="form-company" className={fieldLabel}>Company</label>
+                <input id="form-company" value={formData.company} onChange={set("company")} type="text" autoComplete="organization" placeholder="Optional" className={field} />
+              </div>
+
+              <fieldset>
+                <legend className={fieldLabel}>What do you need?</legend>
+                <div className="flex flex-wrap gap-2">
+                  {typeChoices.map((t) => (
+                    <Chip key={t} selected={formData.type === t} onClick={() => toggle("type", t)}>
+                      {t}
+                    </Chip>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend className={fieldLabel}>Rough budget</legend>
+                <div className="flex flex-wrap gap-2">
+                  {budgets.map((b) => (
+                    <Chip key={b} selected={formData.budget === b} onClick={() => toggle("budget", b)}>
+                      {b}
+                    </Chip>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div>
+                <label htmlFor="form-message" className={fieldLabel}>Tell us about it *</label>
+                <textarea
+                  id="form-message"
+                  required
+                  value={formData.message}
+                  onChange={set("message")}
+                  rows={4}
+                  placeholder="What would you like to build, and what problem should it solve?"
+                  className={`${field} resize-none`}
+                />
+              </div>
+
+              {status === "error" && (
+                <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-text-heading">
+                  The enquiry could not be sent. Please try again, or email us at {EMAIL}.
+                </p>
+              )}
+
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[13px] text-text-subtle">Free consultation. No commitment.</p>
+                <button type="submit" disabled={status === "loading"} className={`${btnPrimary} disabled:opacity-60`}>
+                  {status === "loading" ? "Sending…" : (
+                    <>
+                      Send enquiry <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+        </motion.div>
       </div>
     </Section>
   );
