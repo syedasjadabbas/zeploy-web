@@ -7,7 +7,7 @@ const links = [
   { href: "/#work", label: "Work", id: "work" },
   { href: "/#services", label: "Services", id: "services" },
   { href: "/#industries", label: "Industries", id: "industries" },
-  { href: "/#journey", label: "Journey", id: "journey" },
+  { href: "/#process", label: "Process", id: "process" },
   { href: "/#team", label: "Team", id: "team" },
 ];
 
@@ -180,7 +180,8 @@ export default function Nav() {
     e.preventDefault();
     setMobileOpen(false);
     if (location.pathname !== "/" && !(id !== "top" && document.getElementById(id))) {
-      navigate({ to: "/" }).then(() => setTimeout(() => (id === "top" ? window.scrollTo({ top: 0, behavior: "smooth" }) : scrollToId(id)), 100));
+      if (id === "top") navigate({ to: "/" });
+      else navigate({ to: "/", hash: id });
       return;
     }
     if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" });

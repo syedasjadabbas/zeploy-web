@@ -1,14 +1,16 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
+  animate,
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Link } from "@tanstack/react-router";
-import { AppWindow, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, Cloud, Cpu, GraduationCap, HeartHandshake, HeartPulse, Landmark, Layers, Rocket, ShoppingBag, Smartphone, Store, Truck, UtensilsCrossed, X } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, Cloud, Cpu, Facebook, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Rocket, ShoppingBag, Smartphone, Store, Truck, UtensilsCrossed, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import { services as serviceData } from "@/data/services";
@@ -128,6 +130,43 @@ function scrollToContact(e: React.MouseEvent<HTMLAnchorElement>, label: string) 
   if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" });
 }
 
+/** Counts a figure such as "50+" up from 0 the first time it scrolls into view. */
+function CountUp({ value, delay = 0 }: { value: string; delay?: number }) {
+  const match = value.match(/^(\d+)(.*)$/);
+  const target = match ? Number(match[1]) : 0;
+  const suffix = match ? match[2] : "";
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !match) return;
+    if (reduce) {
+      el.textContent = String(target);
+      return;
+    }
+    if (!inView) return;
+    const controls = animate(0, target, {
+      duration: 1.8,
+      delay,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (v) => {
+        el.textContent = String(Math.round(v));
+      },
+    });
+    return () => controls.stop();
+  }, [inView, reduce, target, delay]);
+
+  if (!match) return <>{value}</>;
+  return (
+    <span aria-label={value}>
+      <span ref={ref} aria-hidden="true">0</span>
+      <span aria-hidden="true">{suffix}</span>
+    </span>
+  );
+}
+
 /* ---------- HERO ---------- */
 const heroLines = [
   { text: "We build software", italic: false },
@@ -185,7 +224,9 @@ export function Hero() {
           ].map(([n, lbl]) => (
             <div key={lbl} className="flex flex-col-reverse">
               <dt className="mt-2 text-[13px] text-text-subtle md:text-sm">{lbl}</dt>
-              <dd className="font-display font-medium tracking-[-0.03em] text-[44px] leading-none text-text-heading md:text-[64px]">{n}</dd>
+              <dd className="font-display font-medium tracking-[-0.03em] text-[44px] leading-none text-text-heading tabular-nums md:text-[64px]">
+                <CountUp value={n} delay={0.9} />
+              </dd>
             </div>
           ))}
         </dl>
@@ -622,20 +663,60 @@ export function Work() {
 }
 
 /* ---------- SERVICES ---------- */
+// Written for readers without a technical background. Each "gets" line matches a deliverable on the service page.
 const services = [
-  { slug: "web-development", name: "Web applications", desc: "High-performance web platforms engineered for scale, speed and longevity.", icon: AppWindow },
-  { slug: "mobile-development", name: "Mobile apps", desc: "iOS and Android products built on a single codebase.", icon: Smartphone },
-  { slug: "saas-development", name: "SaaS development", desc: "Multi-tenant platforms with billing, authentication and admin built in.", icon: Layers },
-  { slug: "ai-solutions", name: "AI systems & automation", desc: "LLM pipelines, retrieval and intelligent workflows in production.", icon: BrainCircuit },
-  { slug: "cloud-solutions", name: "Cloud solutions", desc: "Infrastructure as code and CI/CD for reliable deployment.", icon: Cloud },
-  { slug: "startup-mvp", name: "Startup MVPs", desc: "A solid first version in weeks, built to grow with you.", icon: Rocket },
+  {
+    slug: "web-development",
+    name: "Websites & web apps",
+    desc: "Fast, secure websites and online tools that your customers and team use every day.",
+    gets: ["A complete website or web app, built and launched for you", "Tested automatically, so updates do not break things", "All the code and instructions handed over to you"],
+    goodFor: "Customer portals, booking systems, company tools",
+    icon: AppWindow,
+  },
+  {
+    slug: "mobile-development",
+    name: "Mobile apps",
+    desc: "An app for your customers' phones, built once and released on both iPhone and Android.",
+    gets: ["One app that works on iPhone and Android", "Notifications that bring customers back", "We prepare it for the App Store and Google Play"],
+    goodFor: "Delivery, booking and loyalty apps",
+    icon: Smartphone,
+  },
+  {
+    slug: "saas-development",
+    name: "Online software you can sell (SaaS)",
+    desc: "Turn your idea into online software that customers sign up for and pay for every month.",
+    gets: ["Sign-up, secure login and monthly billing", "Each customer's data kept separate and private", "An admin panel to manage customers and plans"],
+    goodFor: "Subscription products and member platforms",
+    icon: Layers,
+  },
+  {
+    slug: "ai-solutions",
+    name: "AI & automation",
+    desc: "Let AI take on repetitive work, such as answering questions or sorting documents, so your team can focus on what matters.",
+    gets: ["Assistants that answer questions using your own documents", "Tasks that run on their own with little manual work", "A clear view of what the AI costs and how it performs"],
+    goodFor: "Customer support, paperwork, lead follow-up",
+    icon: BrainCircuit,
+  },
+  {
+    slug: "cloud-solutions",
+    name: "Hosting & cloud setup",
+    desc: "Keep your software online, secure and quick, with monitoring that spots problems early.",
+    gets: ["Hosting on trusted platforms such as AWS or Google Cloud", "Alerts that warn us before small issues become outages", "Advice to bring your monthly hosting bill down"],
+    goodFor: "Apps that must stay online and fast",
+    icon: Cloud,
+  },
+  {
+    slug: "startup-mvp",
+    name: "Launch your first version (MVP)",
+    desc: "Get a working first version in front of real users quickly, then improve it based on what they tell you.",
+    gets: ["A working first version in 6 to 10 weeks", "A landing page plus the main thing your product does", "Launched live, with all the code handed over to you"],
+    goodFor: "Founders testing a new idea",
+    icon: Rocket,
+  },
 ];
 type ServiceItem = (typeof services)[number];
 
 function ServiceCell({ s, i }: { s: ServiceItem; i: number }) {
-  const full = serviceData.find((x) => x.slug === s.slug);
-  const deliverables = full?.deliverables.slice(0, 3) ?? [];
-  const stack = full?.stack.slice(0, 4) ?? [];
   const Icon = s.icon;
 
   // Soft spotlight that follows the cursor.
@@ -670,23 +751,23 @@ function ServiceCell({ s, i }: { s: ServiceItem; i: number }) {
         <h3 className="relative mt-10 font-display text-[28px] font-medium leading-[1.08] tracking-[-0.03em] text-text-heading md:text-[30px] xl:text-[34px]">{s.name}</h3>
         <p className="relative mt-3 text-[15px] leading-relaxed text-text-muted">{s.desc}</p>
 
-        {deliverables.length > 0 && (
-          <ul className="relative mt-7 space-y-2.5 border-t border-border pt-6">
-            {deliverables.map((d) => (
-              <li key={d} className="flex gap-2.5 text-[14px] leading-snug text-text">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-subtle" strokeWidth={2} />
+        <div className="relative mt-7 border-t border-border pt-6">
+          <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">What you get</p>
+          <ul className="mt-4 space-y-3">
+            {s.gets.map((d) => (
+              <li key={d} className="flex gap-2.5 text-[15px] leading-snug text-text">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
                 {d}
               </li>
             ))}
           </ul>
-        )}
+        </div>
 
         <div className="relative mt-auto flex items-end justify-between gap-4 pt-8">
-          <div className="flex flex-wrap gap-1.5">
-            {stack.map((t) => (
-              <span key={t} className="rounded-full border border-border px-2.5 py-1 text-[12px] text-text-subtle">{t}</span>
-            ))}
-          </div>
+          <p className="text-[14px] leading-snug text-text-muted">
+            <span className="text-text-subtle">Good for: </span>
+            {s.goodFor}
+          </p>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-strong text-text-heading transition-[background-color,color,transform] duration-300 group-hover:rotate-[-45deg] group-hover:bg-primary group-hover:text-on-primary">
             <ArrowRight className="h-4 w-4" />
           </span>
@@ -705,7 +786,7 @@ export function Services() {
           <RevealTitle text="Six things, done *properly.*" className={`mt-6 ${titleCls}`} />
         </div>
         <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
-          From the first version to production at scale, one team owns the whole build: design, engineering, infrastructure and support.
+          No jargon. Each card says what you get in plain words. Open one for the full details, or simply tell us your problem and we will suggest the right fit.
         </motion.p>
       </div>
 
@@ -876,126 +957,92 @@ export function Industries() {
   );
 }
 
-/* ---------- JOURNEY ---------- */
-// TODO(content): replace every [TBD] with real years and one-line descriptions before this goes live.
-const journey = [
-  { year: "[TBD]", title: "Zeploy Tech founded", text: "[TBD] How and why it started." },
-  { year: "[TBD]", title: "First client project", text: "[TBD] The first project delivered." },
-  { year: "[TBD]", title: "Team of four", text: "[TBD] The founding team comes together." },
-  { year: "Today", title: "50+ projects shipped", text: "Serving clients across 6 countries." },
+/* ---------- HOW WE WORK ---------- */
+// Plain-language version of the process on the Reliability page.
+const processSteps = [
+  { title: "Understand", text: "We learn how your business works and agree on what success looks like.", gets: "A free consultation" },
+  { title: "Plan", text: "We map out what to build, how long it will take and what it will cost, before any work starts.", gets: "A clear scope, timeline and quote" },
+  { title: "Build", text: "We build in two-week rounds, so you see real progress and can give feedback as we go.", gets: "Regular updates you can try yourself" },
+  { title: "Launch", text: "We test everything carefully and release it live without disrupting your business.", gets: "A live product, tested and monitored" },
+  { title: "Support", text: "We stay on after launch to fix, improve and grow your product with you.", gets: "Ongoing help whenever you need it" },
 ];
 
-export function Journey() {
+export function HowWeWork() {
   const rowRef = useRef<HTMLDivElement>(null);
   const colRef = useRef<HTMLOListElement>(null);
-  const { scrollYProgress: rowProgress } = useScroll({ target: rowRef, offset: ["start 85%", "end 55%"] });
+  const { scrollYProgress: rowProgress } = useScroll({ target: rowRef, offset: ["start 85%", "end 60%"] });
   const { scrollYProgress: colProgress } = useScroll({ target: colRef, offset: ["start 70%", "end 60%"] });
   const scaleX = useTransform(rowProgress, [0, 1], [0, 1]);
   const scaleY = useTransform(colProgress, [0, 1], [0, 1]);
-  const last = journey.length - 1;
 
   return (
-    <Section id="journey">
+    <Section id="process">
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-20">
         <div>
-          <Eyebrow>Our journey</Eyebrow>
-          <RevealTitle text="How we *got here.*" className={`mt-6 ${titleCls}`} />
+          <Eyebrow>How we work</Eyebrow>
+          <RevealTitle text="Five steps, *no surprises.*" className={`mt-6 ${titleCls}`} />
         </div>
         <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
-          A small team that grew one shipped product at a time. The next chapter is the one we build with you.
+          Every project follows the same clear path, so you always know what is happening, what comes next and what you will receive.
         </motion.p>
       </div>
 
-      {/* Desktop: horizontal timeline that draws as you scroll */}
+      {/* Desktop: horizontal steps joined by a line that draws as you scroll */}
       <div ref={rowRef} className="relative mt-20 hidden [--g:32px] lg:block xl:[--g:40px]">
-        <span aria-hidden="true" className="absolute left-0 top-[88px] h-px w-[calc((100%_+_var(--g))*0.6)] bg-border" />
-        <motion.span aria-hidden="true" style={{ scaleX }} className="absolute left-0 top-[88px] h-px w-[calc((100%_+_var(--g))*0.6)] origin-left bg-text-heading" />
-        <span aria-hidden="true" className="absolute left-[calc((100%_+_var(--g))*0.6)] top-[88px] w-[calc((100%_+_var(--g))*0.2)] border-t border-dashed border-border-strong" />
+        <span aria-hidden="true" className="absolute left-0 top-[88px] h-px w-[calc((100%_+_var(--g))*0.8)] bg-border" />
+        <motion.span aria-hidden="true" style={{ scaleX }} className="absolute left-0 top-[88px] h-px w-[calc((100%_+_var(--g))*0.8)] origin-left bg-text-heading" />
 
         <ol className="grid grid-cols-5 gap-[var(--g)]">
-          {journey.map((j, i) => {
-            const isNow = i === last;
-            return (
-              <motion.li key={j.title} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }}>
-                <p
-                  className={`flex h-16 items-end font-display text-[44px] font-medium leading-none tracking-[-0.04em] tabular-nums xl:text-[56px] ${
-                    isNow ? "text-text-heading" : "text-text-subtle"
-                  }`}
-                >
-                  {j.year}
-                </p>
-                <div className="relative mt-6 h-px">
-                  {isNow ? (
-                    <span aria-hidden="true" className="absolute -top-[7px] left-0 flex h-[15px] w-[15px] items-center justify-center">
-                      <span className="absolute h-full w-full animate-ping rounded-full bg-text-heading/40 motion-reduce:animate-none" />
-                      <span className="relative h-[11px] w-[11px] rounded-full bg-text-heading" />
-                    </span>
-                  ) : (
-                    <span aria-hidden="true" className="absolute -top-[5px] left-0 h-[11px] w-[11px] rounded-full border border-text-heading bg-bg" />
-                  )}
-                </div>
-                <div className={`mt-10 ${isNow ? "rounded-xl border border-border-strong bg-surface p-6" : "pr-4"}`}>
-                  <h3 className="font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-text-heading xl:text-[28px]">{j.title}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-text-muted">{j.text}</p>
-                </div>
-              </motion.li>
-            );
-          })}
-
-          {/* The next milestone is the visitor's project */}
-          <motion.li {...reveal} transition={{ ...reveal.transition, delay: journey.length * 0.1 }}>
-            <p className="flex h-16 items-end font-display text-[44px] font-medium leading-none tracking-[-0.04em] text-text-subtle/60 xl:text-[56px]">Next</p>
-            <div className="relative mt-6 h-px">
-              <span aria-hidden="true" className="absolute -top-[5px] left-0 h-[11px] w-[11px] rounded-full border border-dashed border-text-subtle bg-bg" />
-            </div>
-            <div className="mt-10 rounded-xl border border-dashed border-border-strong p-6">
-              <h3 className="font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-text-heading xl:text-[28px]">Your project</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-text-muted">Tell us what you are building.</p>
-              <a
-                href="#contact"
-                onClick={(e) => scrollToContact(e, "Journey next chapter")}
-                className="group/cta mt-5 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-text-heading"
-              >
-                Start a project <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
-              </a>
-            </div>
-          </motion.li>
+          {processSteps.map((s, i) => (
+            <motion.li key={s.title} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }} className="flex flex-col">
+              <p className="flex h-16 items-end font-display text-[44px] font-medium leading-none tracking-[-0.04em] text-text-subtle tabular-nums xl:text-[56px]">
+                {pad(i + 1)}
+              </p>
+              <div className="relative mt-6 h-px">
+                <span aria-hidden="true" className="absolute -top-[5px] left-0 h-[11px] w-[11px] rounded-full border border-text-heading bg-bg" />
+              </div>
+              <h3 className="mt-10 font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading xl:text-[30px]">{s.title}</h3>
+              <p className="mt-3 flex-1 text-[15px] leading-relaxed text-text-muted">{s.text}</p>
+              <p className="mt-6 flex items-start gap-2 border-t border-border pt-4 text-[14px] leading-snug text-text">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
+                {s.gets}
+              </p>
+            </motion.li>
+          ))}
         </ol>
       </div>
 
-      {/* Phones and tablets: vertical timeline */}
+      {/* Phones and tablets: vertical steps */}
       <ol ref={colRef} className="relative mt-14 pl-10 md:mt-20 md:pl-14 lg:hidden">
         <span aria-hidden="true" className="absolute bottom-2 left-[5px] top-2 w-px bg-border" />
         <motion.span aria-hidden="true" style={{ scaleY }} className="absolute bottom-2 left-[5px] top-2 w-px origin-top bg-text-heading" />
-        {journey.map((j, i) => {
-          const isNow = i === last;
-          return (
-            <motion.li key={j.title} {...reveal} className="relative pb-14">
-              <span
-                aria-hidden="true"
-                className={`absolute -left-10 top-2 h-[11px] w-[11px] rounded-full md:-left-14 ${isNow ? "bg-text-heading" : "border border-text-heading bg-bg"}`}
-              />
-              <p className={`font-display text-[32px] font-medium leading-none tracking-[-0.03em] ${isNow ? "text-text-heading" : "text-text-subtle"}`}>{j.year}</p>
-              <h3 className="mt-4 font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[32px]">{j.title}</h3>
-              <p className="mt-2 max-w-[460px] text-base leading-relaxed text-text-muted">{j.text}</p>
-            </motion.li>
-          );
-        })}
-        <motion.li {...reveal} className="relative">
-          <span aria-hidden="true" className="absolute -left-10 top-2 h-[11px] w-[11px] rounded-full border border-dashed border-text-subtle bg-bg md:-left-14" />
-          <p className="font-display text-[32px] font-medium leading-none tracking-[-0.03em] text-text-subtle/60">Next</p>
-          <div className="mt-4 rounded-xl border border-dashed border-border-strong p-5">
-            <h3 className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading">Your project</h3>
-            <a
-              href="#contact"
-              onClick={(e) => scrollToContact(e, "Journey next chapter")}
-              className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-text-heading"
-            >
-              Start a project <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
-        </motion.li>
+        {processSteps.map((s, i) => (
+          <motion.li key={s.title} {...reveal} className="relative pb-12 last:pb-0">
+            <span aria-hidden="true" className="absolute -left-10 top-2 h-[11px] w-[11px] rounded-full border border-text-heading bg-bg md:-left-14" />
+            <p className="font-mono text-[13px] tabular-nums text-text-subtle">Step {pad(i + 1)}</p>
+            <h3 className="mt-2 font-display text-[28px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[34px]">{s.title}</h3>
+            <p className="mt-2 max-w-[520px] text-base leading-relaxed text-text-muted">{s.text}</p>
+            <p className="mt-4 flex items-start gap-2 text-[15px] text-text">
+              <Check className="mt-1 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
+              {s.gets}
+            </p>
+          </motion.li>
+        ))}
       </ol>
+
+      {/* Step one starts here */}
+      <motion.div
+        {...reveal}
+        className="mt-16 flex flex-col gap-6 rounded-2xl border border-border-strong bg-surface/50 p-7 sm:flex-row sm:items-center sm:justify-between md:mt-20 md:p-10"
+      >
+        <div>
+          <p className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[32px]">Ready for step one?</p>
+          <p className="mt-2 text-[15px] text-text-muted">Tell us what you are building. The first consultation is free.</p>
+        </div>
+        <a href="#contact" onClick={(e) => scrollToContact(e, "Process step one")} className={`${btnPrimary} shrink-0`}>
+          Start a project <ArrowRight className="h-4 w-4" />
+        </a>
+      </motion.div>
     </Section>
   );
 }
@@ -1202,54 +1249,200 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
 
 /* ---------- FOOTER ---------- */
 const socials = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/zeploy-tech/", event: "linkedin_click" },
-  { label: "Instagram", href: "https://www.instagram.com/zeploy.tech/", event: "instagram_click" },
-  { label: "Facebook", href: "https://www.facebook.com/zeploytech", event: "facebook_click" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/zeploy-tech/", event: "linkedin_click", Icon: Linkedin },
+  { label: "Instagram", href: "https://www.instagram.com/zeploy.tech/", event: "instagram_click", Icon: Instagram },
+  { label: "Facebook", href: "https://www.facebook.com/zeploytech", event: "facebook_click", Icon: Facebook },
 ];
 
+const footerSections = [
+  { id: "work", label: "Work" },
+  { id: "services", label: "Services" },
+  { id: "industries", label: "Industries" },
+  { id: "process", label: "How we work" },
+  { id: "team", label: "Team" },
+  { id: "contact", label: "Contact" },
+];
+
+const footerHeading = "text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle";
+const footerLink = "inline-flex min-h-[36px] items-center text-[15px] text-text-muted transition-colors hover:text-text-heading";
+
 export function Footer() {
+  const navigate = useNavigate();
+
+  // Scroll to a homepage section, going to the homepage first when needed.
+  const goToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const scroll = () => {
+      const target = () => {
+        const el = document.getElementById(id);
+        return el ? el.getBoundingClientRect().top + window.scrollY - (id === "top" ? 0 : 76) : null;
+      };
+      const top = target();
+      if (top === null) return;
+      window.scrollTo({ top, behavior: "smooth" });
+      // Images loading during the scroll can shift the page; correct once it settles.
+      setTimeout(() => {
+        const t = target();
+        if (t !== null && Math.abs(t - window.scrollY) > 4) window.scrollTo({ top: t, behavior: "smooth" });
+      }, 900);
+    };
+    if (document.getElementById(id)) return scroll();
+    if (id === "top") navigate({ to: "/" });
+    else navigate({ to: "/", hash: id });
+  };
+
   return (
     <footer className="overflow-hidden border-t border-border">
-      <Wrap className="pt-16">
-        <div className="flex flex-wrap items-start justify-between gap-10">
-          <p className="font-display font-medium tracking-[-0.03em] text-[28px] text-text-heading md:text-[34px]">We Deploy Your Vision.</p>
-          <nav aria-label="Pages" className="flex flex-wrap gap-x-8 gap-y-2">
-            {morePages.map((m) => (
-              <Link key={m.to} to={m.to} className="inline-flex min-h-[44px] items-center text-sm text-text-muted hover:text-text-heading">
-                {m.title}
-              </Link>
-            ))}
-          </nav>
-          <nav aria-label="Social" className="flex flex-wrap gap-x-8 gap-y-2">
-            {socials.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackGAEvent(s.event, { button_text: `${s.label} Footer` })}
-                className="inline-flex min-h-[44px] items-center gap-1 text-sm text-text-muted hover:text-text-heading"
-              >
-                {s.label} <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            ))}
-          </nav>
+      {/* Call to action */}
+      <Wrap className="py-20 md:py-28">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <div>
+            <p className={footerHeading}>Have a project in mind?</p>
+            <a
+              href={`mailto:${EMAIL}`}
+              onClick={() => trackGAEvent("contact_click", { button_text: "Footer email" })}
+              className="group mt-6 inline-flex max-w-full items-center gap-4 font-display text-[30px] font-medium leading-tight tracking-[-0.03em] text-text-heading sm:text-[44px] lg:text-[60px] xl:text-[72px]"
+            >
+              <span className="truncate bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
+                {EMAIL}
+              </span>
+              <ArrowUpRight className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 lg:h-12 lg:w-12" />
+            </a>
+          </div>
+          <div className="flex flex-wrap gap-3 lg:justify-end">
+            <a href="#contact" onClick={(e) => goToSection(e, "contact")} className={btnPrimary}>
+              Start a project <ArrowRight className="h-4 w-4" />
+            </a>
+            <a
+              href={WHATSAPP}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackGAEvent("whatsapp_click", { button_text: "Footer WhatsApp" })}
+              className={btnSecondary}
+            >
+              WhatsApp us
+            </a>
+          </div>
         </div>
+      </Wrap>
+
+      {/* Link columns */}
+      <div className="border-t border-border">
+        <Wrap className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.2fr_1fr] lg:gap-10">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <a href="/" onClick={(e) => goToSection(e, "top")} className="inline-flex items-center gap-3" aria-label="Zeploy Tech home">
+              <img src="/logo-mark.webp" alt="" width="36" height="36" className="h-9 w-9 rounded-lg" />
+              <span className="font-display text-[20px] tracking-[-0.02em] text-text-heading">
+                <span className="font-semibold">Zeploy</span> <span className="text-text-muted">Tech</span>
+              </span>
+            </a>
+            <p className="mt-5 max-w-[320px] text-[15px] leading-relaxed text-text-muted">
+              We Deploy Your Vision. A software engineering studio building web platforms, mobile apps and AI systems.
+            </p>
+            <div className="mt-6 flex gap-2">
+              {socials.map(({ label, href, event, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  onClick={() => trackGAEvent(event, { button_text: `${label} Footer` })}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-text-muted transition-colors hover:border-text-subtle hover:text-text-heading"
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <nav aria-label="Sections">
+            <p className={footerHeading}>Studio</p>
+            <ul className="mt-5">
+              {footerSections.map((l) => (
+                <li key={l.id}>
+                  <a href={`/#${l.id}`} onClick={(e) => goToSection(e, l.id)} className={footerLink}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Services">
+            <p className={footerHeading}>Services</p>
+            <ul className="mt-5">
+              {serviceData.map((s) => (
+                <li key={s.slug}>
+                  <Link to="/services/$slug" params={{ slug: s.slug }} className={footerLink}>
+                    {s.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Resources">
+            <p className={footerHeading}>Resources</p>
+            <ul className="mt-5">
+              {morePages.map((m) => (
+                <li key={m.to}>
+                  <Link to={m.to} className={footerLink}>
+                    {m.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <p className={footerHeading}>Contact</p>
+            <ul className="mt-5">
+              <li>
+                <a href={`mailto:${EMAIL}`} className={`${footerLink} break-all`}>
+                  {EMAIL}
+                </a>
+              </li>
+              <li>
+                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={footerLink}>
+                  WhatsApp
+                </a>
+              </li>
+              <li className="pt-2 text-[15px] text-text-subtle">Pakistan · Serving clients worldwide</li>
+            </ul>
+          </div>
+        </Wrap>
+      </div>
+
+      {/* Wordmark */}
+      <Wrap>
         <motion.p
           aria-hidden="true"
-          initial={{ y: "40%", opacity: 0 }}
+          initial={{ y: "35%", opacity: 0 }}
           whileInView={{ y: "0%", opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1.2, ease: EASE }}
-          className="mt-16 select-none font-display font-medium tracking-[-0.03em] text-[27vw] leading-[0.8] text-text-heading lg:text-[320px]"
+          className="-mb-[0.12em] select-none bg-gradient-to-b from-text-heading via-text-heading/70 to-text-heading/0 bg-clip-text font-display text-[32.5vw] font-medium leading-[0.9] tracking-[-0.05em] text-transparent"
         >
           Zeploy
         </motion.p>
-        <div className="flex flex-wrap justify-between gap-4 border-t border-border py-8 text-sm text-text-subtle">
-          <p>© {new Date().getFullYear()} Zeploy Tech</p>
-          <p>Pakistan · Serving clients worldwide</p>
-        </div>
       </Wrap>
+
+      <div className="border-t border-border">
+        <Wrap className="flex flex-wrap items-center justify-between gap-4 py-6 text-sm text-text-subtle">
+          <p>© {new Date().getFullYear()} Zeploy Tech. All rights reserved.</p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="group inline-flex min-h-[44px] items-center gap-2 transition-colors hover:text-text-heading"
+          >
+            Back to top
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border-strong transition-transform duration-300 group-hover:-translate-y-0.5">
+              <ArrowUp className="h-3.5 w-3.5" />
+            </span>
+          </button>
+        </Wrap>
+      </div>
     </footer>
   );
 }

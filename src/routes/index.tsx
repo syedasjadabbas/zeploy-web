@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import Nav from "@/components/zeploy/Nav";
-import { Hero, Work, Services, Industries, Journey, Team, MorePages, Contact, Footer } from "@/components/zeploy/Home";
+import { Hero, Work, Services, Industries, HowWeWork, Team, MorePages, Contact, Footer } from "@/components/zeploy/Home";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,7 +27,18 @@ export const Route = createFileRoute("/")({
 function Index() {
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
+    const id = window.location.hash.slice(1);
+    if (!id) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // Arriving from another page with /#section: jump there, then correct once images settle.
+    const go = () => {
+      const el = document.getElementById(id);
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76 });
+    };
+    const timers = [setTimeout(go, 60), setTimeout(go, 700), setTimeout(go, 1500)];
+    return () => timers.forEach(clearTimeout);
   }, []);
 
   return (
@@ -37,7 +48,7 @@ function Index() {
       <Work />
       <Services />
       <Industries />
-      <Journey />
+      <HowWeWork />
       <Team />
       <MorePages />
       <Contact />
