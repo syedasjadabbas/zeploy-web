@@ -16,6 +16,7 @@ const founders = [
     links: [
       { label: "LinkedIn", href: "https://www.linkedin.com/in/syed-asjad-abbas/" },
       { label: "GitHub", href: "https://github.com/syedasjadabbas" },
+      { label: "Portfolio", href: "https://www.syedasjadabbas.dev/" },
     ],
   },
   {
@@ -26,6 +27,7 @@ const founders = [
     links: [
       { label: "LinkedIn", href: "https://www.linkedin.com/in/rana-asad-ur-rahman-0a2457339/" },
       { label: "GitHub", href: "https://github.com/asad-rana306" },
+      { label: "Portfolio", href: "https://www.ranaasad.dev/" },
     ],
   },
 ];

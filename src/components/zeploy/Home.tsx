@@ -10,7 +10,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, Cloud, Cpu, Facebook, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Rocket, ShoppingBag, Smartphone, Store, Truck, UtensilsCrossed, X } from "lucide-react";
+import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Rocket, ShoppingBag, Smartphone, Store, Truck, UtensilsCrossed, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import { services as serviceData } from "@/data/services";
@@ -1048,12 +1048,57 @@ export function HowWeWork() {
 }
 
 /* ---------- TEAM ---------- */
-const team = [
-  { name: "Syed Asjad Abbas", role: "CEO & Founder", image: imgAsjad, transform: "scale(1.3) translateY(10%)", objectPosition: "center top", linkedin: "https://www.linkedin.com/in/syed-asjad-abbas/" },
-  { name: "Rana Asad Ur Rehman", role: "Co-Founder & Full Stack Developer", image: imgAsad, transform: "none", objectPosition: "center top", linkedin: "https://www.linkedin.com/in/rana-asad-ur-rahman-0a2457339/" },
-  { name: "Ahsan Rashid", role: "CTO & AI Automation Engineer", image: imgAhsan, transform: "none", objectPosition: "center top" },
-  { name: "Hassan Kazmi", role: "Managing Partner · Data & Intelligence Lead", image: imgHassan, transform: "none", objectPosition: "center top" },
+type TeamLink = { label: "LinkedIn" | "GitHub" | "Portfolio"; href: string };
+const team: { name: string; role: string; image: string; transform: string; objectPosition: string; links: TeamLink[] }[] = [
+  {
+    name: "Syed Asjad Abbas",
+    role: "CEO & Founder",
+    image: imgAsjad,
+    transform: "scale(1.3) translateY(10%)",
+    objectPosition: "center top",
+    links: [
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/syed-asjad-abbas/" },
+      { label: "GitHub", href: "https://github.com/syedasjadabbas" },
+      { label: "Portfolio", href: "https://www.syedasjadabbas.dev/" },
+    ],
+  },
+  {
+    name: "Rana Asad Ur Rehman",
+    role: "Co-Founder & Full Stack Developer",
+    image: imgAsad,
+    transform: "none",
+    objectPosition: "center top",
+    links: [
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/rana-asad-ur-rahman-0a2457339/" },
+      { label: "GitHub", href: "https://github.com/asad-rana306" },
+      { label: "Portfolio", href: "https://www.ranaasad.dev/" },
+    ],
+  },
+  {
+    name: "Ahsan Rashid",
+    role: "AI Automation Engineer",
+    image: imgAhsan,
+    transform: "none",
+    objectPosition: "center top",
+    links: [
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/ahsan-rashid-niazi/" },
+      { label: "GitHub", href: "https://github.com/ahsanakn1041" },
+    ],
+  },
+  {
+    name: "Hassan Kazmi",
+    role: "Managing Partner · Data & Intelligence Lead",
+    image: imgHassan,
+    transform: "none",
+    objectPosition: "center top",
+    links: [
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/hassan-kazmi-544892340/" },
+      { label: "GitHub", href: "https://github.com/hassanaleee" },
+    ],
+  },
 ];
+
+const teamLinkIcon = { LinkedIn: Linkedin, GitHub: Github, Portfolio: Globe } as const;
 
 export function Team() {
   return (
@@ -1065,31 +1110,51 @@ export function Team() {
       <div className="grid grid-cols-2 gap-x-5 gap-y-14 lg:grid-cols-4 lg:gap-8">
         {team.map((m, i) => (
           <motion.div key={m.name} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }} className="group">
-            <HoverTilt className="aspect-[4/5] overflow-hidden rounded-2xl bg-surface">
-              <img
-                src={m.image}
-                alt={`Portrait of ${m.name}`}
-                loading="lazy"
-                decoding="async"
-                width="400"
-                height="500"
-                style={{ transform: m.transform, objectPosition: m.objectPosition }}
-                className="h-full w-full object-cover grayscale transition-[filter] duration-700 group-hover:grayscale-0"
+            <HoverTilt className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface ring-1 ring-border transition-[box-shadow] duration-500 group-hover:shadow-[0_30px_60px_-20px_rgba(47,102,240,0.45)] group-hover:ring-border-strong">
+              <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.06]">
+                <img
+                  src={m.image}
+                  alt={`Portrait of ${m.name}`}
+                  loading="lazy"
+                  decoding="async"
+                  width="400"
+                  height="500"
+                  style={{ transform: m.transform, objectPosition: m.objectPosition }}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              {/* soft light sweep and bottom shade on hover */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(110deg,transparent_30%,rgba(255,255,255,0.18)_50%,transparent_70%)] transition-transform duration-1000 ease-out group-hover:translate-x-full"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               />
             </HoverTilt>
-            <h3 className="mt-6 font-display font-medium tracking-[-0.03em] text-[26px] leading-tight text-text-heading md:text-[30px]">{m.name}</h3>
+            <h3 className="mt-6 font-display font-medium tracking-[-0.03em] text-[22px] leading-tight text-text-heading sm:text-[26px] md:text-[30px]">{m.name}</h3>
             <p className="mt-2 text-sm leading-relaxed text-text-muted">{m.role}</p>
-            {m.linkedin && (
-              <a
-                href={m.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackGAEvent("linkedin_click", { button_text: `${m.name} LinkedIn` })}
-                className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-sm text-text-subtle hover:text-text-heading"
-              >
-                LinkedIn <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            )}
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {m.links.map((l) => {
+                const Icon = teamLinkIcon[l.label];
+                return (
+                  <li key={l.label}>
+                    <a
+                      href={l.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${m.name} on ${l.label}`}
+                      onClick={() => trackGAEvent(l.label === "LinkedIn" ? "linkedin_click" : "contact_click", { button_text: `${m.name} ${l.label}` })}
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border-strong px-3 text-[13px] text-text-muted transition-colors hover:border-text-heading hover:bg-text-heading hover:text-on-primary"
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">{l.label}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </motion.div>
         ))}
       </div>
