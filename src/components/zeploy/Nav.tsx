@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Facebook, Instagram, Linkedin, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, CircleHelp, Facebook, Instagram, Linkedin, Menu, NotebookPen, Quote, ShieldCheck, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { trackGAEvent } from "../../lib/analytics";
 
@@ -39,13 +39,13 @@ function SocialLinks({ where, className = "", size = "sm" }: { where: string; cl
 }
 
 const pages = [
-  { to: "/founder", label: "A word from the founder", desc: "Why Zeploy exists" },
-  { to: "/reliability", label: "Reliability", desc: "How we keep systems up" },
-  { to: "/notes", label: "Engineering notes", desc: "Write-ups from the team" },
-  { to: "/faq", label: "FAQ", desc: "Common questions" },
+  { to: "/founder", label: "A word from the founder", desc: "Why Zeploy exists and how we work", icon: Quote },
+  { to: "/reliability", label: "Reliability", desc: "How we build, test and keep systems up", icon: ShieldCheck },
+  { to: "/notes", label: "Engineering notes", desc: "Write-ups from the team", icon: NotebookPen },
+  { to: "/faq", label: "FAQ", desc: "Timelines, pricing, ownership and support", icon: CircleHelp },
 ] as const;
 
-function MoreMenu({ currentPath }: { currentPath: string }) {
+function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
   const hoveredAt = useRef(0);
@@ -95,27 +95,61 @@ function MoreMenu({ currentPath }: { currentPath: string }) {
         />
       </button>
       <div
-        className={`absolute left-1/2 top-full w-[300px] -translate-x-1/2 pt-3 transition-[opacity,transform] duration-200 ${
-          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
+        className={`absolute left-1/2 top-full w-[640px] -translate-x-1/2 pt-4 transition-[opacity,transform] duration-200 ease-out ${
+          open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-1.5 opacity-0"
         }`}
       >
-        <ul className="rounded-[10px] border border-border bg-bg p-2 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.6)]">
-          {pages.map((p) => (
-            <li key={p.to}>
-              <Link
-                to={p.to}
-                onClick={() => {
-                  setOpen(false);
-                  trackGAEvent("page_link_click", { button_text: `${p.label} Nav`, page: p.to });
-                }}
-                className={`block rounded-[6px] px-4 py-3 transition-colors hover:bg-surface ${currentPath === p.to ? "bg-surface" : ""}`}
-              >
-                <span className="block text-[15px] text-text-heading">{p.label}</span>
-                <span className="mt-0.5 block text-[13px] text-text-subtle">{p.desc}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-xl border border-border-strong/70 bg-bg shadow-[0_32px_64px_-16px_rgba(0,0,0,0.7)]">
+          <ul className="grid grid-cols-2 gap-1 p-2">
+            {pages.map((p, i) => {
+              const Icon = p.icon;
+              const current = currentPath === p.to;
+              return (
+                <li
+                  key={p.to}
+                  className={`transition-[opacity,transform] duration-300 ease-out ${open ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`}
+                  style={{ transitionDelay: open ? `${40 + i * 35}ms` : "0ms" }}
+                >
+                  <Link
+                    to={p.to}
+                    onClick={() => {
+                      setOpen(false);
+                      trackGAEvent("page_link_click", { button_text: `${p.label} Nav`, page: p.to });
+                    }}
+                    aria-current={current ? "page" : undefined}
+                    className={`group/item flex h-full gap-4 rounded-lg p-4 transition-colors hover:bg-surface focus-visible:bg-surface ${current ? "bg-surface" : ""}`}
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-text-muted transition-colors group-hover/item:border-border-strong group-hover/item:text-text-heading">
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium text-text-heading">
+                        {p.label}
+                        <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-[opacity,transform] duration-200 group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+                      </span>
+                      <span className="mt-1 block text-[13px] leading-snug text-text-subtle">{p.desc}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="flex items-center justify-between gap-6 border-t border-border bg-surface/60 px-6 py-4">
+            <p className="text-[13px] text-text-subtle">Have a project in mind?</p>
+            <a
+              href="/#contact"
+              onClick={(e) => {
+                setOpen(false);
+                onContact(e);
+                trackGAEvent("contact_click", { button_text: "More menu contact" });
+              }}
+              className="group/cta inline-flex items-center gap-1.5 text-[14px] font-medium text-text-heading"
+            >
+              Talk to the team
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+            </a>
+          </div>
+        </div>
       </div>
     </li>
   );
@@ -244,7 +278,7 @@ export default function Nav() {
                 </li>
               );
             })}
-            <MoreMenu currentPath={location.pathname} />
+            <MoreMenu currentPath={location.pathname} onContact={(e) => goTo(e, "contact")} />
           </ul>
         </nav>
 
