@@ -23,8 +23,8 @@ import imgHassan from "@/assets/images/hassan.webp";
 
 const HeroScene = lazy(() => import("./HeroScene"));
 
-const EMAIL = "zeploytech@gmail.com";
-const WHATSAPP = "https://wa.me/923033236878";
+export const EMAIL = "zeploytech@gmail.com";
+export const WHATSAPP = "https://wa.me/923033236878";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ---------- shared building blocks ---------- */
