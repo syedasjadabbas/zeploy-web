@@ -886,31 +886,116 @@ const journey = [
 ];
 
 export function Journey() {
-  const listRef = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 70%", "end 60%"] });
-  const scaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const colRef = useRef<HTMLOListElement>(null);
+  const { scrollYProgress: rowProgress } = useScroll({ target: rowRef, offset: ["start 85%", "end 55%"] });
+  const { scrollYProgress: colProgress } = useScroll({ target: colRef, offset: ["start 70%", "end 60%"] });
+  const scaleX = useTransform(rowProgress, [0, 1], [0, 1]);
+  const scaleY = useTransform(colProgress, [0, 1], [0, 1]);
+  const last = journey.length - 1;
+
   return (
     <Section id="journey">
-      <div className="grid gap-14 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-20">
         <div>
-          <div className="lg:sticky lg:top-32">
-            <Eyebrow>Our journey</Eyebrow>
-            <RevealTitle text="How we *got here.*" className={`mt-6 ${titleCls}`} />
-          </div>
+          <Eyebrow>Our journey</Eyebrow>
+          <RevealTitle text="How we *got here.*" className={`mt-6 ${titleCls}`} />
         </div>
-        <ol ref={listRef} className="relative pl-10 md:pl-14">
-          <span aria-hidden="true" className="absolute left-[5px] top-2 bottom-2 w-px bg-border" />
-          <motion.span aria-hidden="true" style={{ scaleY }} className="absolute left-[5px] top-2 bottom-2 w-px origin-top bg-text-heading" />
-          {journey.map((j) => (
-            <motion.li key={j.title} {...reveal} className="relative pb-16 last:pb-0">
-              <span aria-hidden="true" className="absolute -left-10 top-2 h-[11px] w-[11px] rounded-full border border-text-heading bg-bg md:-left-14" />
-              <p className="font-mono text-sm text-text-subtle">{j.year}</p>
-              <h3 className="mt-3 font-display font-medium tracking-[-0.03em] text-[34px] leading-tight text-text-heading md:text-[44px]">{j.title}</h3>
-              <p className="mt-3 max-w-[460px] text-base leading-relaxed text-text-muted">{j.text}</p>
-            </motion.li>
-          ))}
+        <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
+          A small team that grew one shipped product at a time. The next chapter is the one we build with you.
+        </motion.p>
+      </div>
+
+      {/* Desktop: horizontal timeline that draws as you scroll */}
+      <div ref={rowRef} className="relative mt-20 hidden [--g:32px] lg:block xl:[--g:40px]">
+        <span aria-hidden="true" className="absolute left-0 top-[88px] h-px w-[calc((100%_+_var(--g))*0.6)] bg-border" />
+        <motion.span aria-hidden="true" style={{ scaleX }} className="absolute left-0 top-[88px] h-px w-[calc((100%_+_var(--g))*0.6)] origin-left bg-text-heading" />
+        <span aria-hidden="true" className="absolute left-[calc((100%_+_var(--g))*0.6)] top-[88px] w-[calc((100%_+_var(--g))*0.2)] border-t border-dashed border-border-strong" />
+
+        <ol className="grid grid-cols-5 gap-[var(--g)]">
+          {journey.map((j, i) => {
+            const isNow = i === last;
+            return (
+              <motion.li key={j.title} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }}>
+                <p
+                  className={`flex h-16 items-end font-display text-[44px] font-medium leading-none tracking-[-0.04em] tabular-nums xl:text-[56px] ${
+                    isNow ? "text-text-heading" : "text-text-subtle"
+                  }`}
+                >
+                  {j.year}
+                </p>
+                <div className="relative mt-6 h-px">
+                  {isNow ? (
+                    <span aria-hidden="true" className="absolute -top-[7px] left-0 flex h-[15px] w-[15px] items-center justify-center">
+                      <span className="absolute h-full w-full animate-ping rounded-full bg-text-heading/40 motion-reduce:animate-none" />
+                      <span className="relative h-[11px] w-[11px] rounded-full bg-text-heading" />
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" className="absolute -top-[5px] left-0 h-[11px] w-[11px] rounded-full border border-text-heading bg-bg" />
+                  )}
+                </div>
+                <div className={`mt-10 ${isNow ? "rounded-xl border border-border-strong bg-surface p-6" : "pr-4"}`}>
+                  <h3 className="font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-text-heading xl:text-[28px]">{j.title}</h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-text-muted">{j.text}</p>
+                </div>
+              </motion.li>
+            );
+          })}
+
+          {/* The next milestone is the visitor's project */}
+          <motion.li {...reveal} transition={{ ...reveal.transition, delay: journey.length * 0.1 }}>
+            <p className="flex h-16 items-end font-display text-[44px] font-medium leading-none tracking-[-0.04em] text-text-subtle/60 xl:text-[56px]">Next</p>
+            <div className="relative mt-6 h-px">
+              <span aria-hidden="true" className="absolute -top-[5px] left-0 h-[11px] w-[11px] rounded-full border border-dashed border-text-subtle bg-bg" />
+            </div>
+            <div className="mt-10 rounded-xl border border-dashed border-border-strong p-6">
+              <h3 className="font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-text-heading xl:text-[28px]">Your project</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-text-muted">Tell us what you are building.</p>
+              <a
+                href="#contact"
+                onClick={(e) => scrollToContact(e, "Journey next chapter")}
+                className="group/cta mt-5 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-text-heading"
+              >
+                Start a project <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
+              </a>
+            </div>
+          </motion.li>
         </ol>
       </div>
+
+      {/* Phones and tablets: vertical timeline */}
+      <ol ref={colRef} className="relative mt-14 pl-10 md:mt-20 md:pl-14 lg:hidden">
+        <span aria-hidden="true" className="absolute bottom-2 left-[5px] top-2 w-px bg-border" />
+        <motion.span aria-hidden="true" style={{ scaleY }} className="absolute bottom-2 left-[5px] top-2 w-px origin-top bg-text-heading" />
+        {journey.map((j, i) => {
+          const isNow = i === last;
+          return (
+            <motion.li key={j.title} {...reveal} className="relative pb-14">
+              <span
+                aria-hidden="true"
+                className={`absolute -left-10 top-2 h-[11px] w-[11px] rounded-full md:-left-14 ${isNow ? "bg-text-heading" : "border border-text-heading bg-bg"}`}
+              />
+              <p className={`font-display text-[32px] font-medium leading-none tracking-[-0.03em] ${isNow ? "text-text-heading" : "text-text-subtle"}`}>{j.year}</p>
+              <h3 className="mt-4 font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[32px]">{j.title}</h3>
+              <p className="mt-2 max-w-[460px] text-base leading-relaxed text-text-muted">{j.text}</p>
+            </motion.li>
+          );
+        })}
+        <motion.li {...reveal} className="relative">
+          <span aria-hidden="true" className="absolute -left-10 top-2 h-[11px] w-[11px] rounded-full border border-dashed border-text-subtle bg-bg md:-left-14" />
+          <p className="font-display text-[32px] font-medium leading-none tracking-[-0.03em] text-text-subtle/60">Next</p>
+          <div className="mt-4 rounded-xl border border-dashed border-border-strong p-5">
+            <h3 className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading">Your project</h3>
+            <a
+              href="#contact"
+              onClick={(e) => scrollToContact(e, "Journey next chapter")}
+              className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-text-heading"
+            >
+              Start a project <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </motion.li>
+      </ol>
     </Section>
   );
 }
