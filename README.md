@@ -31,7 +31,7 @@ This repository houses the source code for the official Zeploy Tech website. The
 ## ✨ Core Features
 
 ### 🎨 Premium Dark-Tech UI & Aesthetics
-* **Visual Excellence**: Built with a sleek, premium SaaS-inspired dark theme using curated colors (rich deep slate and charcoal backdrops with vibrant teal/emerald gradients).
+* **Visual Excellence**: Built with a sleek, premium SaaS-inspired dark theme using curated colors (deep navy backgrounds with cream type and buttons, set in Geist).
 * **Glassmorphism**: Soft-blended cards, interactive blur backdrops, and clean bento-grid structures.
 * **Micro-interactions**: Tasteful hover states, custom button animations, and smooth dynamic layouts.
 
@@ -66,13 +66,12 @@ zeploy-web/
 │   ├── assets/             # Raw image assets (team portraits, banner, logo)
 │   ├── components/         # Reusable UI & custom feature components
 │   │   ├── ui/             # Radix & shadcn primitives (accordion, dialog, tabs, etc.)
-│   │   └── zeploy/         # Custom Zeploy components (Analytics, BackgroundScenes, HeroScene)
+│   │   └── zeploy/         # Custom Zeploy components (Analytics, Home, Nav, DetailPageLayout, Zee)
 │   ├── hooks/              # Custom React hooks
 │   ├── lib/                # Client & server helpers, and configurations
 │   ├── routes/             # TanStack Router folder-based routing structure
 │   │   ├── __root.tsx      # Root component, global layout, navigation, and toast system
-│   │   ├── index.tsx       # Landing page (combining all core sections)
-│   │   └── notes.$slug.tsx # Blog/notes page template
+│   │   └── index.tsx       # Landing page (combining all core sections)
 │   ├── router.tsx          # TanStack Router instance setup
 │   ├── server.ts           # TanStack Start server configuration
 │   ├── start.ts            # Entrypoint for bootstrapping the TanStack Start app
@@ -84,10 +83,10 @@ zeploy-web/
 
 ## 👥 The Team
 
-* **Syed Asjad Abbas** — *Founder & CEO*
-* **Rana Asad Ur Rehman** — *Co-Founder*
-* **Ahsan Niazi** — *Senior Partner*
-* **Syed Hassan Ali** — *Senior Partner*
+* **Syed Asjad Abbas** — *CEO & Founder*
+* **Rana Asad Ur Rehman** — *Co-Founder & Full Stack Developer*
+* **Ahsan Rashid** — *CTO & AI Automation Engineer*
+* **Hassan Kazmi** — *Managing Partner · Data & Intelligence Lead*
 
 ---
 

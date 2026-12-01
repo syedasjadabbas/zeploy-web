@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Zeploy Tech, software engineering, AI studio, web applications, mobile apps, SaaS development, cloud infrastructure, AI automation, React, Next.js, full-stack",
       },
       { name: "author", content: "Zeploy Tech" },
-      { name: "theme-color", content: "#0A0A0A" },
+      { name: "theme-color", content: "#0B1628" },
       { property: "og:title", content: "Zeploy Tech | Premium Software Engineering & AI Studio" },
       { property: "og:site_name", content: "Zeploy Tech" },
       { property: "og:url", content: "https://www.zeploy.tech" },
@@ -115,7 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://www.zeploy.tech/logo-full.webp" },
     ],
     links: [
-      { rel: "icon", href: "/logo.webp" },
+      { rel: "icon", href: "/logo-mark.webp" },
       { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
       { rel: "preload", as: "image", href: "/logo.webp" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -123,7 +123,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Outfit:wght@300..700&display=swap",
       },
     ],
   }),
@@ -139,11 +139,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" className="dark">
       <head>
         <HeadContent />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('zeploy-theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}else{document.documentElement.classList.remove('light');document.documentElement.classList.add('dark');}}catch(e){document.documentElement.classList.add('dark');}})();`,
-          }}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

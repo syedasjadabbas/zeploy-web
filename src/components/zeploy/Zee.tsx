@@ -105,7 +105,7 @@ function FormattedContent({ text }: { text: string }) {
                 href={m[2]}
                 target={isExternal ? "_blank" : undefined}
                 rel={isExternal ? "noopener noreferrer" : undefined}
-                className="text-accent-text hover:text-[#B9D0FF] underline underline-offset-2 transition-colors font-medium inline-flex items-center gap-0.5"
+                className="text-accent-text hover:text-text-heading underline underline-offset-2 transition-colors font-medium inline-flex items-center gap-0.5"
               >
                 {m[1]}
                 {isExternal && <ExternalLink className="w-2.5 h-2.5 inline ml-0.5 opacity-70" />}

@@ -1,8 +1,131 @@
-import { useEffect, useState } from "react";
-import { Menu, X, Linkedin, Instagram, Facebook } from "lucide-react";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Facebook, Instagram, Linkedin, Menu, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { trackGAEvent } from "../../lib/analytics";
-import { ThemeToggle } from "./ThemeToggle";
+
+const links = [
+  { href: "/#work", label: "Work", id: "work" },
+  { href: "/#services", label: "Services", id: "services" },
+  { href: "/#industries", label: "Industries", id: "industries" },
+  { href: "/#journey", label: "Journey", id: "journey" },
+  { href: "/#team", label: "Team", id: "team" },
+];
+
+const socials = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/zeploy-tech/", event: "linkedin_click", Icon: Linkedin },
+  { label: "Instagram", href: "https://www.instagram.com/zeploy.tech/", event: "instagram_click", Icon: Instagram },
+  { label: "Facebook", href: "https://www.facebook.com/zeploytech", event: "facebook_click", Icon: Facebook },
+];
+
+function SocialLinks({ where, className = "", size = "sm" }: { where: string; className?: string; size?: "sm" | "lg" }) {
+  const box = size === "sm" ? "h-9 w-9" : "h-12 w-12 border border-border";
+  return (
+    <div className={`flex items-center gap-1 ${className}`}>
+      {socials.map(({ label, href, event, Icon }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Zeploy Tech on ${label}`}
+          onClick={() => trackGAEvent(event, { button_text: `${label} ${where}` })}
+          className={`flex ${box} items-center justify-center rounded-[6px] text-text-subtle transition-colors hover:text-text-heading`}
+        >
+          <Icon className="h-4 w-4" strokeWidth={1.8} />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+const pages = [
+  { to: "/founder", label: "A word from the founder", desc: "Why Zeploy exists" },
+  { to: "/reliability", label: "Reliability", desc: "How we keep systems up" },
+  { to: "/notes", label: "Engineering notes", desc: "Write-ups from the team" },
+  { to: "/faq", label: "FAQ", desc: "Common questions" },
+] as const;
+
+function MoreMenu({ currentPath }: { currentPath: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLLIElement>(null);
+  const hoveredAt = useRef(0);
+  const active = pages.some((p) => p.to === currentPath);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  useEffect(() => setOpen(false), [currentPath]);
+
+  return (
+    <li ref={ref} className="relative" onMouseEnter={() => {
+        hoveredAt.current = Date.now();
+        setOpen(true);
+      }} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => {
+          // A click right after hovering open should keep it open, not toggle it shut.
+          if (Date.now() - hoveredAt.current < 400) return setOpen(true);
+          setOpen((o) => !o);
+        }}
+        className={`group relative inline-flex h-11 items-center gap-1 text-[15px] transition-colors ${
+          active || open ? "text-text-heading" : "text-text-subtle hover:text-text-heading"
+        }`}
+      >
+        More
+        <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        <span
+          aria-hidden="true"
+          className={`absolute inset-x-0 bottom-2.5 h-px origin-left bg-text-heading transition-transform duration-300 ${active ? "scale-x-100" : "scale-x-0"}`}
+        />
+      </button>
+      <div
+        className={`absolute left-1/2 top-full w-[300px] -translate-x-1/2 pt-3 transition-[opacity,transform] duration-200 ${
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
+        }`}
+      >
+        <ul className="rounded-[10px] border border-border bg-bg p-2 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.6)]">
+          {pages.map((p) => (
+            <li key={p.to}>
+              <Link
+                to={p.to}
+                onClick={() => {
+                  setOpen(false);
+                  trackGAEvent("page_link_click", { button_text: `${p.label} Nav`, page: p.to });
+                }}
+                className={`block rounded-[6px] px-4 py-3 transition-colors hover:bg-surface ${currentPath === p.to ? "bg-surface" : ""}`}
+              >
+                <span className="block text-[15px] text-text-heading">{p.label}</span>
+                <span className="mt-0.5 block text-[13px] text-text-subtle">{p.desc}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  );
+}
+
+function trackLink(id: string, label: string) {
+  if (id === "services") trackGAEvent("service_click", { button_text: label });
+  if (id === "work") trackGAEvent("portfolio_click", { button_text: label });
+  if (id === "contact") trackGAEvent("contact_click", { button_text: label });
+}
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -11,16 +134,23 @@ export default function Nav() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const handleBrandClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const scrollToId = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  };
+
+  const goTo = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     setMobileOpen(false);
-    if (location.pathname !== "/") {
-      navigate({ to: "/" }).then(() => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (location.pathname !== "/" && !(id !== "top" && document.getElementById(id))) {
+      navigate({ to: "/" }).then(() => setTimeout(() => (id === "top" ? window.scrollTo({ top: 0, behavior: "smooth" }) : scrollToId(id)), 100));
+      return;
     }
+    if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+    else scrollToId(id);
   };
 
   useEffect(() => {
@@ -43,24 +173,18 @@ export default function Nav() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
         });
       },
       { rootMargin: "-80px 0px -60% 0px", threshold: 0 }
     );
-
-    const sections = ["hero", "services", "why-zeploy", "work", "team", "contact"];
-    sections.forEach((id) => {
+    ["top", ...links.map((l) => l.id), "contact"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
-
     return () => observer.disconnect();
-  }, []);
+  }, [location.pathname]);
 
-  // Close mobile menu on resize to desktop
   useEffect(() => {
     const onResize = () => {
       if (window.innerWidth >= 768) setMobileOpen(false);
@@ -69,162 +193,124 @@ export default function Nav() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
       document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
+    };
   }, [mobileOpen]);
-
-  const links = [
-    { href: "/#hero", label: "Home", id: "hero" },
-    { href: "/#services", label: "Services", id: "services" },
-    { href: "/#why-zeploy", label: "Why Zeploy", id: "why-zeploy" },
-    { href: "/#work", label: "Our Work", id: "work" },
-    { href: "/#team", label: "Team", id: "team" },
-    { href: "/#contact", label: "Contact", id: "contact" },
-  ];
-
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    setMobileOpen(false);
-    if (location.pathname !== "/") {
-      navigate({ to: "/" }).then(() => {
-        setTimeout(() => {
-          const el = document.getElementById(id);
-          if (el) {
-            const y = el.getBoundingClientRect().top + window.scrollY - 80;
-            window.scrollTo({ top: y, behavior: "smooth" });
-          }
-        }, 100);
-      });
-      return;
-    }
-    const el = document.getElementById(id);
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  };
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
-        scrolled || mobileOpen ? "bg-bg border-b border-border" : ""
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
+        scrolled || mobileOpen ? "border-b border-border bg-bg" : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-3 sm:px-6 py-3.5 md:py-4 md:px-12">
-        <a
-          href="/"
-          onClick={handleBrandClick}
-          className="group flex items-center gap-2 sm:gap-2.5 font-display text-sm sm:text-base font-semibold tracking-tight cursor-pointer shrink-0"
-          aria-label="Zeploy Tech Home"
-        >
-          <img
-            src="/logo.webp"
-            alt="Zeploy Tech Logo"
-            fetchPriority="high"
-            width="28"
-            height="28"
-            className="h-6 w-6 sm:h-7 sm:w-7 object-contain aspect-square shrink-0 transition-transform duration-200 group-hover:scale-105"
-          />
-          <span><span className="text-accent-text">ZEPLOY</span> <span className="text-text-heading">TECH</span></span>
+      <div className="mx-auto flex h-[76px] max-w-[1920px] items-center gap-10 px-5 md:px-10 lg:px-16 xl:px-20">
+        {/* Brand */}
+        <a href="/" onClick={(e) => goTo(e, "top")} className="flex shrink-0 items-center gap-3" aria-label="Zeploy Tech home">
+          <img src="/logo-mark.webp" alt="" width="34" height="34" fetchPriority="high" className="h-[34px] w-[34px]" />
+          <span className="font-display text-[20px] leading-none tracking-[-0.02em] text-text-heading">
+            <span className="font-semibold">Zeploy</span> <span className="font-normal text-text-muted">Tech</span>
+          </span>
         </a>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-8 md:flex">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={(e) => {
-                handleNavClick(e, l.id);
-                if (l.id === 'services') trackGAEvent('service_click', { button_text: l.label });
-                if (l.id === 'work') trackGAEvent('portfolio_click', { button_text: l.label });
-                if (l.id === 'contact') trackGAEvent('contact_click', { button_text: l.label });
-              }}
-              className={`relative text-sm font-medium transition-colors ${
-                activeSection === l.id ? "text-white" : "text-nav-link hover:text-white"
-              }`}
-            >
-              {l.label}
-              {activeSection === l.id && (
-                <span className="absolute -bottom-2 left-0 h-0.5 w-full bg-primary" />
-              )}
-            </a>
-          ))}
+        {/* Section links */}
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-7 lg:gap-9">
+            {links.map((l) => {
+              const active = activeSection === l.id;
+              return (
+                <li key={l.id}>
+                  <a
+                    href={l.href}
+                    aria-current={active ? "true" : undefined}
+                    onClick={(e) => {
+                      goTo(e, l.id);
+                      trackLink(l.id, l.label);
+                    }}
+                    className={`group relative inline-flex h-11 items-center text-[15px] transition-colors ${
+                      active ? "text-text-heading" : "text-text-subtle hover:text-text-heading"
+                    }`}
+                  >
+                    {l.label}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 bottom-2.5 h-px origin-left bg-text-heading transition-transform duration-300 ${
+                        active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                      }`}
+                    />
+                  </a>
+                </li>
+              );
+            })}
+            <MoreMenu currentPath={location.pathname} />
+          </ul>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div className="hidden md:flex items-center gap-2 mr-1">
-            <a href="https://www.linkedin.com/company/zeploy-tech/" target="_blank" rel="noopener noreferrer" onClick={() => trackGAEvent('linkedin_click', { button_text: 'LinkedIn Header' })} aria-label="LinkedIn" className="text-nav-link hover:text-white transition-colors p-1.5 rounded-[8px] hover:bg-surface-hover"><Linkedin className="w-4 h-4" /></a>
-            <a href="https://www.instagram.com/zeploy.tech/" target="_blank" rel="noopener noreferrer" onClick={() => trackGAEvent('instagram_click', { button_text: 'Instagram Header' })} aria-label="Instagram" className="text-nav-link hover:text-white transition-colors p-1.5 rounded-[8px] hover:bg-surface-hover"><Instagram className="w-4 h-4" /></a>
-            <a href="https://www.facebook.com/zeploytech" target="_blank" rel="noopener noreferrer" onClick={() => trackGAEvent('facebook_click', { button_text: 'Facebook Header' })} aria-label="Facebook" className="text-nav-link hover:text-white transition-colors p-1.5 rounded-[8px] hover:bg-surface-hover"><Facebook className="w-4 h-4" /></a>
-          </div>
-
-          <ThemeToggle />
-
+        {/* Actions */}
+        <div className="ml-auto flex items-center gap-5">
+          <SocialLinks where="Header" className="hidden lg:flex" />
           <a
-            href="mailto:zeploytech@gmail.com?subject=Project%20Inquiry%20-%20Portfolio%20Website"
-            onClick={() => {
-              trackGAEvent('email_click', { button_text: 'Start a project' });
-              trackGAEvent('contact_click', { button_text: 'Start a project' });
+            href="/#contact"
+            onClick={(e) => {
+              goTo(e, "contact");
+              trackGAEvent("contact_click", { button_text: "Start a project" });
             }}
-            className="rounded-[8px] bg-[#E8EDF5] px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-[#0A1220] transition-colors hover:bg-white whitespace-nowrap"
+            className="hidden h-10 items-center rounded-[6px] bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover sm:inline-flex"
           >
             Start a project
           </a>
-
-          {/* Mobile Hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-[8px] border border-border-strong bg-surface text-text transition-colors hover:bg-surface-hover md:hidden shrink-0"
+            className="flex h-11 w-11 items-center justify-center rounded-[6px] border border-border-strong text-text-heading md:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X className="h-4 w-4 sm:h-5 sm:w-5" /> : <Menu className="h-4 w-4 sm:h-5 sm:w-5" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile menu */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          mobileOpen ? "max-h-[min(500px,calc(100dvh-4.5rem))] opacity-100 bg-surface" : "max-h-0 opacity-0"
+        className={`md:hidden overflow-hidden transition-[max-height,opacity] duration-300 ${
+          mobileOpen ? "max-h-[calc(100dvh-76px)] opacity-100" : "max-h-0 opacity-0"
         }`}
       >
-        <nav className="mx-auto max-w-7xl border-t border-border px-6 py-4 overflow-y-auto max-h-[calc(100dvh-4.5rem)] overscroll-contain">
-          <div className="flex flex-col gap-1">
-            {links.map((l) => (
+        <nav className="max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain border-t border-border px-5 py-6" aria-label="Mobile">
+          <div className="flex flex-col">
+            {[...links, { href: "/#contact", label: "Contact", id: "contact" }].map((l) => (
               <a
-                key={l.href}
+                key={l.id}
                 href={l.href}
                 onClick={(e) => {
-                  handleNavClick(e, l.id);
-                  if (l.id === 'services') trackGAEvent('service_click', { button_text: l.label });
-                  if (l.id === 'work') trackGAEvent('portfolio_click', { button_text: l.label });
-                  if (l.id === 'contact') trackGAEvent('contact_click', { button_text: l.label });
+                  goTo(e, l.id);
+                  trackLink(l.id, l.label);
                 }}
-                className={`flex items-center gap-3 rounded-[8px] px-4 py-3.5 text-sm font-medium transition-colors ${
-                  activeSection === l.id
-                    ? "bg-highlight-bg border border-highlight-border text-white"
-                    : "text-nav-link hover:bg-surface-hover hover:text-white"
-                }`}
+                className="flex items-center justify-between border-b border-border py-4 font-display text-[32px] font-medium leading-tight tracking-[-0.03em] text-text-heading"
               >
-                {activeSection === l.id && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                )}
                 {l.label}
               </a>
             ))}
           </div>
-          <div className="mt-4 pt-4 border-t border-border flex items-center justify-center gap-4">
-            <a href="https://www.linkedin.com/company/zeploy-tech/" target="_blank" rel="noopener noreferrer" onClick={() => trackGAEvent('linkedin_click', { button_text: 'LinkedIn Mobile Header' })} aria-label="LinkedIn" className="text-nav-link hover:text-white transition-colors p-3 rounded-[8px] border border-border-strong bg-bg hover:bg-surface-hover flex items-center justify-center"><Linkedin className="w-5 h-5" /></a>
-            <a href="https://www.instagram.com/zeploy.tech/" target="_blank" rel="noopener noreferrer" onClick={() => trackGAEvent('instagram_click', { button_text: 'Instagram Mobile Header' })} aria-label="Instagram" className="text-nav-link hover:text-white transition-colors p-3 rounded-[8px] border border-border-strong bg-bg hover:bg-surface-hover flex items-center justify-center"><Instagram className="w-5 h-5" /></a>
-            <a href="https://www.facebook.com/zeploytech" target="_blank" rel="noopener noreferrer" onClick={() => trackGAEvent('facebook_click', { button_text: 'Facebook Mobile Header' })} aria-label="Facebook" className="text-nav-link hover:text-white transition-colors p-3 rounded-[8px] border border-border-strong bg-bg hover:bg-surface-hover flex items-center justify-center"><Facebook className="w-5 h-5" /></a>
+          <p className="mt-8 text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">More</p>
+          <div className="mt-2 flex flex-col">
+            {pages.map((p) => (
+              <Link
+                key={p.to}
+                to={p.to}
+                onClick={() => {
+                  setMobileOpen(false);
+                  trackGAEvent("page_link_click", { button_text: `${p.label} Mobile Nav`, page: p.to });
+                }}
+                className="border-b border-border py-3 text-[18px] text-text-heading"
+              >
+                {p.label}
+              </Link>
+            ))}
           </div>
+          <SocialLinks where="Mobile Header" size="lg" className="mt-6 gap-3" />
         </nav>
       </div>
     </header>

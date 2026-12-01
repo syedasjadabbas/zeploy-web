@@ -15,7 +15,6 @@ export default defineConfig({
     },
     routeRules: {
       "/": { isr: 3600 },
-      "/notes/**": { isr: 3600 },
     },
   } as any,
   tanstackStart: {

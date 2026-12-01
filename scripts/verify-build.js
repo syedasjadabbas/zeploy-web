@@ -20,9 +20,6 @@ console.log(`Found ${staticAssets.length} static assets in .vercel/output/static
 
 // Required chunk patterns to verify
 const requiredChunks = [
-  'HeroScene',
-  'vendor-three',
-  'Sections',
   'index',
   'styles'
 ];

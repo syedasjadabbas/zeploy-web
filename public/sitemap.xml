@@ -120,23 +120,28 @@
     <priority>0.8</priority>
   </url>
 
-  <!-- Engineering Notes -->
   <url>
-    <loc>https://www.zeploy.tech/notes/abandoned-microservices</loc>
-    <lastmod>2026-08-21</lastmod>
+    <loc>https://www.zeploy.tech/founder</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.zeploy.tech/notes/scaling-llm-inference</loc>
-    <lastmod>2026-08-21</lastmod>
+    <loc>https://www.zeploy.tech/reliability</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.zeploy.tech/notes/edge-networks-uptime</loc>
-    <lastmod>2026-08-21</lastmod>
+    <loc>https://www.zeploy.tech/notes</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.zeploy.tech/faq</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
