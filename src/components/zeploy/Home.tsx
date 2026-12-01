@@ -8,7 +8,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Plus, X } from "lucide-react";
+import { AppWindow, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, Check, Cloud, Layers, Rocket, Smartphone, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import { services as serviceData } from "@/data/services";
@@ -251,14 +251,19 @@ function ProjectDialog({
 }) {
   const d = item ? projects.find((x) => x.name === item.name) : undefined;
   const bodyRef = useRef<HTMLDivElement>(null);
+  const infoRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
 
   // Start each project at the top.
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: 0 });
+    infoRef.current?.scrollTo({ top: 0 });
   }, [item?.name]);
 
   const iconBtn =
     "flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-text-heading transition-colors hover:bg-surface focus-visible:bg-surface";
+  const fade = reduce ? {} : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4, ease: EASE } };
+  const thinScroll = "[scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin]";
 
   return (
     <Dialog open={!!item} onOpenChange={(o) => !o && onClose()}>
@@ -267,7 +272,7 @@ function ProjectDialog({
           if (e.key === "ArrowRight") onNext();
           if (e.key === "ArrowLeft") onPrev();
         }}
-        className="flex h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[1200px] flex-col gap-0 overflow-hidden rounded-2xl border-border-strong/60 bg-bg p-0 text-text sm:rounded-2xl md:h-[calc(100dvh-48px)] [&>button:last-child]:hidden"
+        className="flex h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[1440px] flex-col gap-0 overflow-hidden rounded-2xl border-border-strong/60 bg-bg p-0 text-text sm:rounded-2xl md:h-[calc(100dvh-48px)] [&>button:last-child]:hidden"
       >
         {item && (
           <>
@@ -277,8 +282,8 @@ function ProjectDialog({
                 <span className="whitespace-nowrap font-mono tabular-nums text-text-heading">
                   {pad(position)} <span className="text-text-subtle">/ {pad(total)}</span>
                 </span>
-                <span aria-hidden="true" className="h-3 w-px bg-border-strong" />
-                <span className="truncate">{item.industry}</span>
+                <span aria-hidden="true" className="hidden h-3 w-px bg-border-strong sm:block" />
+                <span className="hidden truncate sm:inline">Selected work</span>
               </p>
               <div className="flex shrink-0 items-center gap-2">
                 <button type="button" onClick={onPrev} aria-label="Previous project" className={iconBtn}>
@@ -294,99 +299,105 @@ function ProjectDialog({
               </div>
             </div>
 
-            {/* Scrolling body */}
-            <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin]">
-              <div className="px-5 pb-10 pt-10 md:px-12 md:pt-14">
-                <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16">
-                  <div>
-                    <DialogTitle className="font-display text-[44px] font-medium leading-[0.95] tracking-[-0.04em] text-text-heading md:text-[64px] xl:text-[76px]">
-                      {item.name}
-                    </DialogTitle>
-                    <p className="mt-4 text-[17px] text-text-muted md:text-[19px]">{item.kind}</p>
-                  </div>
-                  <div>
-                    {d && <DialogDescription className="text-[16px] leading-relaxed text-text">{d.desc}</DialogDescription>}
-                    <button
-                      type="button"
-                      onClick={onContact}
-                      className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-6 text-[14px] font-medium text-on-primary transition-colors hover:bg-primary-hover"
-                    >
-                      Start a similar project <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
+            {/* Body: details on the left, screenshot on the right (stacked on phones) */}
+            <div
+              ref={bodyRef}
+              className={`min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid lg:grid-cols-[minmax(380px,0.8fr)_minmax(0,1.3fr)] lg:overflow-hidden ${thinScroll}`}
+            >
+              {/* Screenshot */}
+              <div className="relative border-b border-border bg-surface/50 p-4 sm:p-6 lg:order-2 lg:flex lg:min-h-0 lg:items-center lg:justify-center lg:border-b-0 lg:border-l lg:p-10 xl:p-14">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(47,102,240,0.14),transparent_65%)]"
+                />
+                <motion.img
+                  key={item.image}
+                  {...(reduce ? {} : { initial: { opacity: 0, scale: 0.98 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0.5, ease: EASE } })}
+                  src={item.image}
+                  alt={`${item.name}, ${item.kind}`}
+                  width="1024"
+                  height="683"
+                  decoding="async"
+                  className="relative block h-auto w-full rounded-lg border border-border-strong/60 shadow-[0_40px_80px_-24px_rgba(0,0,0,0.75)] lg:max-h-full lg:w-auto lg:max-w-full lg:object-contain"
+                />
+              </div>
 
-                {/* Full screenshot, never cropped */}
-                <div className="mt-10 overflow-hidden rounded-xl border border-border bg-surface md:mt-14">
-                  <img src={item.image} alt={`${item.name}, ${item.kind}`} width="1024" height="683" decoding="async" className="block h-auto w-full" />
-                </div>
+              {/* Details */}
+              <div ref={infoRef} className={`flex flex-col lg:order-1 lg:min-h-0 lg:overflow-y-auto ${thinScroll}`}>
+                <motion.div key={item.name} {...fade} className="flex-1 px-5 py-8 sm:px-8 md:py-10 xl:px-12">
+                  <span className="inline-flex items-center rounded-full border border-border-strong px-3 py-1 text-[12px] text-text-muted">{item.industry}</span>
+                  <DialogTitle className="mt-5 font-display text-[40px] font-medium leading-[0.98] tracking-[-0.04em] text-text-heading md:text-[52px]">
+                    {item.name}
+                  </DialogTitle>
+                  <p className="mt-3 text-[17px] text-text-muted">{item.kind}</p>
+                  {d && <DialogDescription className="mt-6 text-[15px] leading-relaxed text-text md:text-[16px]">{d.desc}</DialogDescription>}
 
-                {d?.outcomes && d.outcomes.length > 0 && (
-                  <div className="mt-14">
-                    <p className={metaLabel}>Results</p>
-                    <div className={`mt-5 grid gap-4 ${d.outcomes.length > 1 ? "md:grid-cols-2" : ""}`}>
+                  {d?.outcomes && d.outcomes.length > 0 && (
+                    <div className="mt-8 grid grid-cols-2 gap-3">
                       {d.outcomes.map((o) => {
                         const { figure, text } = splitOutcome(o);
                         return (
-                          <div key={o} className="rounded-xl border border-border bg-surface p-6 md:p-8">
-                            {figure && (
-                              <p className="font-display text-[48px] font-medium leading-none tracking-[-0.04em] text-text-heading md:text-[64px]">{figure}</p>
-                            )}
-                            <p className={figure ? "mt-3 text-[15px] text-text-muted" : "font-display text-[22px] font-medium tracking-[-0.02em] text-text-heading"}>{text}</p>
+                          <div key={o} className={`rounded-xl border border-border bg-surface p-5 ${figure ? "" : "col-span-2"}`}>
+                            {figure && <p className="font-display text-[36px] font-medium leading-none tracking-[-0.04em] text-text-heading">{figure}</p>}
+                            <p className={figure ? "mt-2 text-[13px] leading-snug text-text-muted" : "text-[15px] leading-snug text-text-heading"}>{text}</p>
                           </div>
                         );
                       })}
                     </div>
-                  </div>
-                )}
+                  )}
 
-                <div className="mt-14 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
                   {d?.features && d.features.length > 0 && (
-                    <div>
+                    <div className="mt-9">
                       <p className={metaLabel}>Key features</p>
-                      <ol className="mt-5 grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
-                        {d.features.map((f, i) => (
-                          <li key={f} className="flex items-baseline gap-4 border-b border-border py-4">
-                            <span className="font-mono text-[12px] tabular-nums text-text-subtle">{pad(i + 1)}</span>
-                            <span className="text-[16px] text-text-heading">{f}</span>
+                      <ul className="mt-4 space-y-2.5">
+                        {d.features.map((f) => (
+                          <li key={f} className="flex gap-3 text-[15px] leading-snug text-text">
+                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
+                            {f}
                           </li>
                         ))}
-                      </ol>
+                      </ul>
                     </div>
                   )}
+
                   {d?.tech && d.tech.length > 0 && (
-                    <div>
+                    <div className="mt-9">
                       <p className={metaLabel}>Built with</p>
-                      <div className="mt-5 flex flex-wrap gap-2">
+                      <div className="mt-4 flex flex-wrap gap-2">
                         {d.tech.map((t) => (
-                          <span key={t} className="rounded-full border border-border-strong px-4 py-2 text-[14px] text-text">{t}</span>
+                          <span key={t} className="rounded-full border border-border-strong px-3 py-1.5 text-[13px] text-text">{t}</span>
                         ))}
                       </div>
                     </div>
                   )}
-                </div>
-              </div>
 
-              {/* Next project */}
-              {next && next.name !== item.name && (
-                <button
-                  type="button"
-                  onClick={onNext}
-                  className="group flex w-full items-center justify-between gap-6 border-t border-border px-5 py-8 text-left transition-colors hover:bg-surface md:px-12 md:py-10"
-                >
-                  <span className="min-w-0">
-                    <span className={metaLabel}>Next project</span>
-                    <span className="mt-3 flex items-center gap-3 font-display text-[32px] font-medium leading-none tracking-[-0.03em] text-text-heading md:text-[44px]">
-                      <span className="truncate">{next.name}</span>
-                      <ArrowRight className="h-7 w-7 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" />
+                  <button
+                    type="button"
+                    onClick={onContact}
+                    className="mt-10 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-6 text-[14px] font-medium text-on-primary transition-colors hover:bg-primary-hover"
+                  >
+                    Start a similar project <ArrowRight className="h-4 w-4" />
+                  </button>
+                </motion.div>
+
+                {/* Next project */}
+                {next && next.name !== item.name && (
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className="group flex w-full items-center gap-4 border-t border-border px-5 py-5 text-left transition-colors hover:bg-surface sm:px-8 xl:px-12"
+                  >
+                    <span className="w-[88px] shrink-0 overflow-hidden rounded-md border border-border">
+                      <img src={`/projects/mobile/${next.image.split("/").pop()}`} alt="" loading="lazy" width="600" height="400" className="aspect-[3/2] w-full object-cover object-top" />
                     </span>
-                    <span className="mt-2 block truncate text-[15px] text-text-muted">{next.kind}</span>
-                  </span>
-                  <span className="hidden w-[220px] shrink-0 overflow-hidden rounded-lg border border-border md:block">
-                    <img src={`/projects/mobile/${next.image.split("/").pop()}`} alt="" loading="lazy" width="600" height="400" className="aspect-[3/2] w-full object-cover object-top" />
-                  </span>
-                </button>
-              )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[11px] uppercase tracking-[0.2em] text-text-subtle">Next project</span>
+                      <span className="mt-1 block truncate font-display text-[20px] font-medium tracking-[-0.02em] text-text-heading">{next.name}</span>
+                    </span>
+                    <ArrowRight className="h-5 w-5 shrink-0 text-text-heading transition-transform duration-300 group-hover:translate-x-1" />
+                  </button>
+                )}
+              </div>
             </div>
           </>
         )}
@@ -611,83 +622,80 @@ export function Work() {
 
 /* ---------- SERVICES ---------- */
 const services = [
-  { slug: "web-development", name: "Web applications", desc: "High-performance web platforms engineered for scale, speed and longevity." },
-  { slug: "mobile-development", name: "Mobile apps", desc: "iOS and Android products built on a single codebase." },
-  { slug: "saas-development", name: "SaaS development", desc: "Multi-tenant platforms with billing, authentication and admin built in." },
-  { slug: "ai-solutions", name: "AI systems & automation", desc: "LLM pipelines, retrieval and intelligent workflows in production." },
-  { slug: "cloud-solutions", name: "Cloud solutions", desc: "Infrastructure as code and CI/CD for reliable deployment." },
-  { slug: "startup-mvp", name: "Startup MVPs", desc: "A solid first version in weeks, built to grow with you." },
+  { slug: "web-development", name: "Web applications", desc: "High-performance web platforms engineered for scale, speed and longevity.", icon: AppWindow },
+  { slug: "mobile-development", name: "Mobile apps", desc: "iOS and Android products built on a single codebase.", icon: Smartphone },
+  { slug: "saas-development", name: "SaaS development", desc: "Multi-tenant platforms with billing, authentication and admin built in.", icon: Layers },
+  { slug: "ai-solutions", name: "AI systems & automation", desc: "LLM pipelines, retrieval and intelligent workflows in production.", icon: BrainCircuit },
+  { slug: "cloud-solutions", name: "Cloud solutions", desc: "Infrastructure as code and CI/CD for reliable deployment.", icon: Cloud },
+  { slug: "startup-mvp", name: "Startup MVPs", desc: "A solid first version in weeks, built to grow with you.", icon: Rocket },
 ];
 type ServiceItem = (typeof services)[number];
 
-/** What a visitor sees for one service: summary, deliverables, stack and a link to the full page. */
-function ServiceDetail({ s, i }: { s: ServiceItem; i: number }) {
+function ServiceCell({ s, i }: { s: ServiceItem; i: number }) {
   const full = serviceData.find((x) => x.slug === s.slug);
-  const deliverables = full?.deliverables.slice(0, 5) ?? [];
-  const stack = full?.stack.slice(0, 8) ?? [];
-  return (
-    <div>
-      <p className="hidden font-mono text-[12px] tabular-nums text-text-subtle lg:block">
-        {pad(i + 1)} <span className="text-text-subtle/60">/ {pad(services.length)}</span>
-      </p>
-      <h3 className="hidden font-display text-[36px] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading lg:mt-5 lg:block xl:text-[44px]">{s.name}</h3>
-      <p className="text-[16px] leading-relaxed text-text-muted lg:mt-4 lg:text-[17px]">{s.desc}</p>
+  const deliverables = full?.deliverables.slice(0, 3) ?? [];
+  const stack = full?.stack.slice(0, 4) ?? [];
+  const Icon = s.icon;
 
-      {deliverables.length > 0 && (
-        <div className="mt-8">
-          <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">What you get</p>
-          <ul className="mt-4 space-y-3">
+  // Soft spotlight that follows the cursor.
+  const onMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+  };
+
+  return (
+    <motion.li {...reveal} transition={{ ...reveal.transition, delay: (i % 3) * 0.08 }} className="border-b border-r border-border">
+      <Link
+        to="/services/$slug"
+        params={{ slug: s.slug }}
+        onMouseMove={onMove}
+        onClick={() => trackGAEvent("service_click", { button_text: s.name, page: `/services/${s.slug}` })}
+        className="group relative flex h-full flex-col overflow-hidden p-7 transition-colors duration-300 hover:bg-surface/60 md:p-9 xl:p-10"
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{ background: "radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), rgba(47,102,240,0.16), transparent 60%)" }}
+        />
+
+        <div className="relative flex items-start justify-between">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border-strong bg-surface text-text-heading transition-[transform,border-color] duration-500 group-hover:-translate-y-1 group-hover:border-text-subtle">
+            <Icon className="h-[22px] w-[22px]" strokeWidth={1.5} />
+          </span>
+          <span className="font-mono text-[12px] tabular-nums text-text-subtle">{pad(i + 1)}</span>
+        </div>
+
+        <h3 className="relative mt-10 font-display text-[28px] font-medium leading-[1.08] tracking-[-0.03em] text-text-heading md:text-[30px] xl:text-[34px]">{s.name}</h3>
+        <p className="relative mt-3 text-[15px] leading-relaxed text-text-muted">{s.desc}</p>
+
+        {deliverables.length > 0 && (
+          <ul className="relative mt-7 space-y-2.5 border-t border-border pt-6">
             {deliverables.map((d) => (
-              <li key={d} className="flex gap-3 text-[15px] leading-snug text-text">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
+              <li key={d} className="flex gap-2.5 text-[14px] leading-snug text-text">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-subtle" strokeWidth={2} />
                 {d}
               </li>
             ))}
           </ul>
-        </div>
-      )}
+        )}
 
-      {stack.length > 0 && (
-        <div className="mt-8 flex flex-wrap gap-2">
-          {stack.map((t) => (
-            <span key={t} className="rounded-full border border-border-strong px-3 py-1.5 text-[13px] text-text-muted">{t}</span>
-          ))}
+        <div className="relative mt-auto flex items-end justify-between gap-4 pt-8">
+          <div className="flex flex-wrap gap-1.5">
+            {stack.map((t) => (
+              <span key={t} className="rounded-full border border-border px-2.5 py-1 text-[12px] text-text-subtle">{t}</span>
+            ))}
+          </div>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-strong text-text-heading transition-[background-color,color,transform] duration-300 group-hover:rotate-[-45deg] group-hover:bg-primary group-hover:text-on-primary">
+            <ArrowRight className="h-4 w-4" />
+          </span>
         </div>
-      )}
-
-      <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-6">
-        <Link
-          to="/services/$slug"
-          params={{ slug: s.slug }}
-          onClick={() => trackGAEvent("service_click", { button_text: s.name, page: `/services/${s.slug}` })}
-          className="group/link inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-text-heading"
-        >
-          Explore {s.name.toLowerCase()}
-          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1" />
-        </Link>
-        <a
-          href="#contact"
-          onClick={(e) => {
-            const el = document.getElementById("contact");
-            if (!el) return;
-            e.preventDefault();
-            window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" });
-            trackGAEvent("contact_click", { button_text: `Services ${s.name}` });
-          }}
-          className="inline-flex min-h-[44px] items-center text-[15px] text-text-subtle transition-colors hover:text-text-heading"
-        >
-          Discuss your project
-        </a>
-      </div>
-    </div>
+      </Link>
+    </motion.li>
   );
 }
 
 export function Services() {
-  const [active, setActive] = useState(0);
-  const reduce = useReducedMotion();
-  const current = services[active];
-
   return (
     <Section id="services">
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-20">
@@ -696,72 +704,32 @@ export function Services() {
           <RevealTitle text="Six things, done *properly.*" className={`mt-6 ${titleCls}`} />
         </div>
         <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
-          From the first version to production at scale, one team owns the whole build. Pick a service to see what is included.
+          From the first version to production at scale, one team owns the whole build: design, engineering, infrastructure and support.
         </motion.p>
       </div>
 
-      <div className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 xl:gap-24">
-        {/* Service list. On phones each row opens in place. */}
-        <ul className="border-t border-border">
-          {services.map((s, i) => {
-            const isActive = i === active;
-            return (
-              <li key={s.slug} className="border-b border-border">
-                <button
-                  type="button"
-                  onClick={() => setActive(i)}
-                  onMouseEnter={() => window.matchMedia("(min-width: 1024px)").matches && setActive(i)}
-                  onFocus={() => window.matchMedia("(min-width: 1024px)").matches && setActive(i)}
-                  aria-expanded={isActive}
-                  aria-controls={`service-${s.slug}`}
-                  className="group grid w-full grid-cols-[40px_minmax(0,1fr)_28px] items-center gap-x-4 py-6 text-left md:py-7"
-                >
-                  <span className={`font-mono text-[12px] tabular-nums transition-colors ${isActive ? "text-text-heading" : "text-text-subtle"}`}>{pad(i + 1)}</span>
-                  <span
-                    className={`font-display text-[28px] font-medium leading-[1.1] tracking-[-0.03em] transition-[color,transform] duration-300 md:text-[36px] xl:text-[42px] ${
-                      isActive ? "text-text-heading lg:translate-x-2" : "text-text-subtle group-hover:text-text-heading"
-                    }`}
-                  >
-                    {s.name}
-                  </span>
-                  <span className="flex justify-end">
-                    <Plus className={`h-5 w-5 text-text-subtle transition-transform duration-300 lg:hidden ${isActive ? "rotate-45 text-text-heading" : ""}`} />
-                    <ArrowRight
-                      className={`hidden h-5 w-5 transition-[opacity,transform] duration-300 lg:block ${isActive ? "translate-x-0 text-text-heading opacity-100" : "-translate-x-2 opacity-0"}`}
-                    />
-                  </span>
-                </button>
-                {/* phones and tablets */}
-                <div
-                  id={`service-${s.slug}`}
-                  className={`grid transition-[grid-template-rows] duration-500 ease-out lg:hidden ${isActive ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-                >
-                  <div className="overflow-hidden">
-                    <div className="pb-8 pl-14">
-                      <ServiceDetail s={s} i={i} />
-                    </div>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+      <ul className="mt-14 grid border-l border-t border-border sm:grid-cols-2 md:mt-20 xl:grid-cols-3">
+        {services.map((s, i) => (
+          <ServiceCell key={s.slug} s={s} i={i} />
+        ))}
+      </ul>
 
-        {/* Desktop: details of the selected service */}
-        <div className="hidden lg:block">
-          <div className="sticky top-[110px] rounded-2xl border border-border bg-surface/50 p-10 xl:p-12">
-            <motion.div
-              key={current.slug}
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE }}
-              aria-live="polite"
-            >
-              <ServiceDetail s={current} i={active} />
-            </motion.div>
-          </div>
-        </div>
-      </div>
+      <motion.div {...reveal} className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[15px] text-text-muted">Not sure which one fits? Tell us what you are building and we will suggest a plan.</p>
+        <a
+          href="#contact"
+          onClick={(e) => {
+            const el = document.getElementById("contact");
+            if (!el) return;
+            e.preventDefault();
+            window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" });
+            trackGAEvent("contact_click", { button_text: "Services not sure" });
+          }}
+          className={btnSecondary}
+        >
+          Talk to the team <ArrowRight className="h-4 w-4" />
+        </a>
+      </motion.div>
     </Section>
   );
 }
