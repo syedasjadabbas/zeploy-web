@@ -139,12 +139,13 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
-        {/* First screen lock: on laptops and desktops (fine pointer, landscape) the navbar and hero are laid out
-            at a 1920 x 920 design size and scaled to the window, so browser zoom never changes that first view. */}
+        {/* Hero lock: on laptops and desktops (fine pointer, landscape) the hero is laid out at a 1920 x 844 design
+            size and scaled to fill the window below the navbar, so browser zoom never changes the opening view.
+            The navbar itself zooms normally (its height follows --page-zoom, mirrored here as --nav-h). */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var W=1920,H=920;function a(){var d=document.documentElement,w=innerWidth,h=innerHeight,l=matchMedia('(pointer:fine)').matches&&w/h>=1.25;d.classList.toggle('desk-lock',l);d.style.setProperty('--hz',l?String(Math.min(w/W,h/H)):'1')}a();addEventListener('resize',a);var m=matchMedia('(pointer:fine)');m.addEventListener&&m.addEventListener('change',a)})();",
+              "(function(){var W=1920,H=844;function a(){var d=document.documentElement,w=innerWidth,h=innerHeight,z=w>=3800?2:w>=3200?1.7:w>=2700?1.45:w>=2300?1.25:w>=2000?1.1:1,N=76*z,l=matchMedia('(pointer:fine)').matches&&w/h>=1.25;d.classList.toggle('desk-lock',l);d.style.setProperty('--nav-h',N+'px');d.style.setProperty('--hz',l?String(Math.min(w/W,(h-N)/H)):'1')}a();addEventListener('resize',a);var m=matchMedia('(pointer:fine)');m.addEventListener&&m.addEventListener('change',a)})();",
           }}
         />
         <script

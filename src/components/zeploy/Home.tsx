@@ -172,8 +172,8 @@ const marqueeItems = ["Web applications", "Mobile apps", "SaaS platforms", "AI s
 
 export function Hero() {
   return (
-    <section id="top" className="first-screen relative overflow-hidden pt-[76px]">
-      <Wrap className="grid items-center gap-6 pt-14 pb-16 md:pt-20 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:pt-24 lg:pb-24 desk:min-h-[calc(100svh/var(--hz)-76px)] desk:grid-cols-[1.3fr_1fr] desk:gap-10 desk:px-20 desk:py-12">
+    <section id="top" className="first-screen relative overflow-hidden pt-[76px] desk:pt-[calc(var(--nav-h,76px)/var(--hz))]">
+      <Wrap className="grid items-center gap-6 pt-14 pb-16 md:pt-20 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:pt-24 lg:pb-24 desk:min-h-[calc((100svh-var(--nav-h,76px))/var(--hz))] desk:grid-cols-[1.3fr_1fr] desk:gap-10 desk:px-20 desk:py-12">
         <div className="relative z-10">
           <div className="fade-in" style={{ animationDelay: "0.1s" }}>
             <Eyebrow>Software engineering studio</Eyebrow>

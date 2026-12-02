@@ -2,7 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 
-/* Applies inside the locked first screen on laptops and desktops (see __root.tsx). */
+/* Applies inside the locked hero on laptops and desktops (see __root.tsx). */
 @custom-variant desk (.desk-lock &);
 
 @theme inline {
@@ -320,7 +320,7 @@ main > *:not(.first-screen) {
   zoom: var(--page-zoom);
 }
 
-/* First screen (navbar + hero): fixed composition scaled to the window on desktops. */
+/* Hero: fixed composition scaled to the window on desktops (the navbar zooms normally). */
 html.desk-lock .first-screen {
   zoom: var(--hz, 1);
 }

@@ -286,11 +286,11 @@ export default function Nav() {
 
   return (
     <header
-      className={`first-screen fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
         mobileOpen ? "border-b border-border bg-bg" : scrolled ? "border-b border-border/60 bg-bg/70 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[76px] max-w-[1920px] items-center justify-between gap-6 px-5 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-16 xl:px-20 desk:grid desk:grid-cols-[1fr_auto_1fr] desk:px-20">
+      <div className="mx-auto flex h-[76px] max-w-[1920px] items-center justify-between gap-6 px-5 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-16 xl:px-20">
         {/* Brand */}
         <a href="/" onClick={(e) => goTo(e, "top")} className="group flex shrink-0 items-center gap-3 justify-self-start" aria-label="Zeploy Tech home">
           <img
@@ -307,7 +307,7 @@ export default function Nav() {
         </a>
 
         {/* Section links in a floating pill, with a highlight that glides between items */}
-        <nav aria-label="Main" className="hidden justify-self-center lg:block desk:block">
+        <nav aria-label="Main" className="hidden justify-self-center lg:block">
           <ul
             onMouseLeave={() => setHovered(null)}
             className={`flex items-center gap-0.5 rounded-full border p-1 transition-[background-color,border-color,box-shadow] duration-300 ${
@@ -356,15 +356,15 @@ export default function Nav() {
 
         {/* Actions */}
         <div className="flex items-center gap-4 justify-self-end">
-          <SocialLinks where="Header" className="hidden xl:flex desk:flex" />
-          <span aria-hidden="true" className="hidden h-5 w-px bg-border-strong xl:block desk:block" />
+          <SocialLinks where="Header" className="hidden xl:flex" />
+          <span aria-hidden="true" className="hidden h-5 w-px bg-border-strong xl:block" />
           <a
             href="/#contact"
             onClick={(e) => {
               goTo(e, "contact");
               trackGAEvent("contact_click", { button_text: "Start a project" });
             }}
-            className="group hidden h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-primary pl-5 pr-1.5 text-[14px] font-medium text-on-primary transition-[background-color,box-shadow] duration-300 hover:bg-primary-hover hover:shadow-[0_8px_24px_-8px_rgba(244,239,228,0.45)] sm:inline-flex desk:inline-flex"
+            className="group hidden h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-primary pl-5 pr-1.5 text-[14px] font-medium text-on-primary transition-[background-color,box-shadow] duration-300 hover:bg-primary-hover hover:shadow-[0_8px_24px_-8px_rgba(244,239,228,0.45)] sm:inline-flex"
           >
             Start a project
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bg text-text-heading transition-transform duration-300 group-hover:rotate-[-45deg]">
@@ -373,7 +373,7 @@ export default function Nav() {
           </a>
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border-strong text-text-heading lg:hidden desk:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border-strong text-text-heading lg:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -384,7 +384,7 @@ export default function Nav() {
 
       {/* Mobile menu */}
       <div
-        className={`lg:hidden desk:hidden overflow-hidden transition-[max-height,opacity] duration-300 ${
+        className={`lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ${
           mobileOpen ? "max-h-[calc(100dvh-76px)] opacity-100" : "max-h-0 opacity-0"
         }`}
       >
