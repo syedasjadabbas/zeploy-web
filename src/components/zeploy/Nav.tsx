@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MessageCircle, CircleHelp, Facebook, Instagram, Linkedin, Menu, NotebookPen, Quote, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Mail, CircleHelp, Facebook, Instagram, Linkedin, Menu, Quote, ShieldCheck, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { trackGAEvent } from "../../lib/analytics";
 import imgAsjad from "@/assets/images/asjad.webp";
-import { EMAIL, WHATSAPP } from "./Home";
+import { EMAIL } from "./Home";
 
 const links = [
   { href: "/#work", label: "Work", id: "work" },
@@ -43,7 +43,6 @@ function SocialLinks({ where, className = "", size = "sm" }: { where: string; cl
 const pages = [
   { to: "/founder", label: "A word from the founder", desc: "Why Zeploy exists and the standards we hold ourselves to", icon: Quote, avatar: true },
   { to: "/reliability", label: "Reliability", desc: "How we build, test and ship software that stays up", icon: ShieldCheck, avatar: false },
-  { to: "/notes", label: "Engineering notes", desc: "Practical write-ups from the team", icon: NotebookPen, avatar: false },
   { to: "/faq", label: "FAQ", desc: "Timelines, pricing, ownership and support", icon: CircleHelp, avatar: false },
 ] as const;
 const menuGroups = [
@@ -113,7 +112,7 @@ function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: 
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(var(--color-border)_1px,transparent_1px),linear-gradient(90deg,var(--color-border)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]"
             />
-            <div className="relative grid grid-cols-[1fr_1fr_1.15fr] gap-2 p-3">
+            <div className="relative grid grid-cols-2 gap-2 p-3">
               {menuGroups.map((g, gi) => (
                 <div key={g.title} className="p-4">
                   <p className="px-3 text-[11px] font-medium uppercase tracking-[0.2em] text-text-subtle">{g.title}</p>
@@ -164,57 +163,6 @@ function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: 
                   </ul>
                 </div>
               ))}
-
-              {/* Featured: start a project */}
-              <div
-                className={`relative overflow-hidden rounded-xl border border-border-strong bg-gradient-to-br from-[#13234A] via-surface to-[#0F1D3A] p-7 transition-[opacity,transform] duration-500 ease-out ${
-                  open ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0"
-                }`}
-                style={{ transitionDelay: open ? "120ms" : "0ms" }}
-              >
-                <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#2F66F0]/25 blur-3xl" />
-                <p className="relative text-[11px] font-medium uppercase tracking-[0.2em] text-text-subtle">Start a project</p>
-                <p className="relative mt-4 font-display text-[26px] font-medium leading-[1.1] tracking-[-0.02em] text-text-heading">
-                  Have an idea? Let us turn it into a plan.
-                </p>
-                <p className="relative mt-3 text-[14px] leading-relaxed text-text-muted">Free consultation, then a clear scope, timeline and quote.</p>
-                <dl className="relative mt-6 flex gap-6 border-t border-border-strong/70 pt-5">
-                  {[
-                    ["50+", "Projects"],
-                    ["30+", "Clients"],
-                    ["6", "Countries"],
-                  ].map(([n, l]) => (
-                    <div key={l} className="flex flex-col-reverse">
-                      <dt className="mt-1 text-[12px] text-text-subtle">{l}</dt>
-                      <dd className="font-display text-[22px] font-medium leading-none tracking-[-0.02em] text-text-heading">{n}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="relative mt-6 flex gap-2">
-                  <a
-                    href="/#contact"
-                    onClick={(e) => {
-                      setOpen(false);
-                      onContact(e);
-                      trackGAEvent("contact_click", { button_text: "Mega menu start a project" });
-                    }}
-                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-on-primary transition-colors hover:bg-primary-hover"
-                  >
-                    Start a project <ArrowRight className="h-4 w-4" />
-                  </a>
-                  <a
-                    href={WHATSAPP}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Message us on WhatsApp"
-                    title="WhatsApp"
-                    onClick={() => trackGAEvent("whatsapp_click", { button_text: "Mega menu WhatsApp" })}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-border-strong text-text-heading transition-colors hover:bg-surface-hover"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                  </a>
-                </div>
-              </div>
             </div>
 
             <div className="relative flex items-center justify-between gap-6 border-t border-border px-7 py-4 text-[13px] text-text-subtle">

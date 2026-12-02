@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FounderRouteImport } from './routes/founder'
-import { Route as NotesRouteImport } from './routes/notes'
 import { Route as ReliabilityRouteImport } from './routes/reliability'
 import { Route as IndustriesSlugRouteImport } from './routes/industries.$slug'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
@@ -30,11 +29,6 @@ const FaqRoute = FaqRouteImport.update({
 const FounderRoute = FounderRouteImport.update({
   id: '/founder',
   path: '/founder',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotesRoute = NotesRouteImport.update({
-  id: '/notes',
-  path: '/notes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReliabilityRoute = ReliabilityRouteImport.update({
@@ -57,7 +51,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
-  '/notes': typeof NotesRoute
   '/reliability': typeof ReliabilityRoute
   '/industries/$slug': typeof IndustriesSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
@@ -66,7 +59,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
-  '/notes': typeof NotesRoute
   '/reliability': typeof ReliabilityRoute
   '/industries/$slug': typeof IndustriesSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
@@ -76,7 +68,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
-  '/notes': typeof NotesRoute
   '/reliability': typeof ReliabilityRoute
   '/industries/$slug': typeof IndustriesSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
@@ -87,7 +78,6 @@ export interface FileRouteTypes {
     | '/'
     | '/faq'
     | '/founder'
-    | '/notes'
     | '/reliability'
     | '/industries/$slug'
     | '/services/$slug'
@@ -96,7 +86,6 @@ export interface FileRouteTypes {
     | '/'
     | '/faq'
     | '/founder'
-    | '/notes'
     | '/reliability'
     | '/industries/$slug'
     | '/services/$slug'
@@ -105,7 +94,6 @@ export interface FileRouteTypes {
     | '/'
     | '/faq'
     | '/founder'
-    | '/notes'
     | '/reliability'
     | '/industries/$slug'
     | '/services/$slug'
@@ -115,7 +103,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FaqRoute: typeof FaqRoute
   FounderRoute: typeof FounderRoute
-  NotesRoute: typeof NotesRoute
   ReliabilityRoute: typeof ReliabilityRoute
   IndustriesSlugRoute: typeof IndustriesSlugRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
@@ -142,13 +129,6 @@ declare module '@tanstack/react-router' {
       path: '/founder'
       fullPath: '/founder'
       preLoaderRoute: typeof FounderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notes': {
-      id: '/notes'
-      path: '/notes'
-      fullPath: '/notes'
-      preLoaderRoute: typeof NotesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reliability': {
@@ -179,7 +159,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FaqRoute: FaqRoute,
   FounderRoute: FounderRoute,
-  NotesRoute: NotesRoute,
   ReliabilityRoute: ReliabilityRoute,
   IndustriesSlugRoute: IndustriesSlugRoute,
   ServicesSlugRoute: ServicesSlugRoute,

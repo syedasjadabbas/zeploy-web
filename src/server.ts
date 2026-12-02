@@ -47,7 +47,6 @@ function withEdgeCacheHeaders(response: Response, request: Request): Response {
       const url = new URL(request.url);
       if (
         url.pathname === "/" ||
-        url.pathname.startsWith("/notes/") ||
         url.pathname.startsWith("/services/") ||
         url.pathname.startsWith("/industries/")
       ) {

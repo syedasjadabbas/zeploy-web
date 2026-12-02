@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Nav from "./Nav";
 import { Contact, Eyebrow, Footer, RevealTitle, Wrap } from "./Home";
 
-/** Shared layout for the standalone pages (FAQ, Founder, Notes, Reliability). */
+/** Shared layout for the standalone pages (FAQ, Founder, Reliability). */
 export function PageShell({
   eyebrow,
   title,

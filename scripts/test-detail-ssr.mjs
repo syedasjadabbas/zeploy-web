@@ -20,7 +20,6 @@ const routesToTest = [
   '/industries/saas',
   '/industries/professional-services',
   '/industries/retail',
-  '/notes/abandoned-microservices',
 ];
 
 async function runTests() {

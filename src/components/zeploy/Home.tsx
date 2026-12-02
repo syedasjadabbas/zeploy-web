@@ -131,7 +131,7 @@ function scrollToContact(e: React.MouseEvent<HTMLAnchorElement>, label: string) 
 }
 
 /** Counts a figure such as "50+" up from 0 the first time it scrolls into view. */
-function CountUp({ value, delay = 0 }: { value: string; delay?: number }) {
+export function CountUp({ value, delay = 0 }: { value: string; delay?: number }) {
   const match = value.match(/^(\d+)(.*)$/);
   const target = match ? Number(match[1]) : 0;
   const suffix = match ? match[2] : "";
@@ -1166,7 +1166,6 @@ export function Team() {
 const morePages = [
   { to: "/founder", title: "A word from the founder", desc: "Why Zeploy exists and what we hold ourselves to." },
   { to: "/reliability", title: "Reliability", desc: "How we build, test, ship and support systems that stay up." },
-  { to: "/notes", title: "Engineering notes", desc: "Write-ups from the team on architecture, AI and performance." },
   { to: "/faq", title: "FAQ", desc: "Timelines, technologies, support and how to get started." },
 ] as const;
 
@@ -1177,9 +1176,9 @@ export function MorePages() {
         <Eyebrow>Get to know us</Eyebrow>
         <RevealTitle text="More about *Zeploy.*" className={`mt-6 ${titleCls}`} />
       </div>
-      <div className="grid border-t border-border md:grid-cols-2">
+      <div className="grid border-t border-border md:grid-cols-3">
         {morePages.map((m, i) => (
-          <motion.div key={m.to} {...reveal} transition={{ ...reveal.transition, delay: (i % 2) * 0.08 }} className={`border-b border-border ${i % 2 === 0 ? "md:border-r md:pr-10" : "md:pl-10"}`}>
+          <motion.div key={m.to} {...reveal} transition={{ ...reveal.transition, delay: (i % 2) * 0.08 }} className={`border-b border-border md:px-8 md:first:pl-0 md:last:pr-0 ${i < morePages.length - 1 ? "md:border-r" : ""}`}>
             <Link
               to={m.to}
               onClick={() => trackGAEvent("page_link_click", { button_text: m.title, page: m.to })}
