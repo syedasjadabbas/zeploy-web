@@ -710,98 +710,34 @@ export function Work() {
 }
 
 /* ---------- SERVICES ---------- */
-// Written for readers without a technical background. Each "gets" line matches a deliverable on the service page.
+// Written for readers without a technical background: one short line and an everyday example each.
 const services = [
-  {
-    slug: "web-development",
-    name: "Websites & web apps",
-    desc: "Fast, secure websites and online tools that your customers and team use every day.",
-    gets: ["A complete website or web app, built and launched for you", "Tested automatically, so updates do not break things", "All the code and instructions handed over to you"],
-    goodFor: "Customer portals, booking systems, company tools",
-    icon: AppWindow,
-  },
-  {
-    slug: "mobile-development",
-    name: "Mobile apps",
-    desc: "An app for your customers' phones, built once and released on both iPhone and Android.",
-    gets: ["One app that works on iPhone and Android", "Notifications that bring customers back", "We prepare it for the App Store and Google Play"],
-    goodFor: "Delivery, booking and loyalty apps",
-    icon: Smartphone,
-  },
-  {
-    slug: "saas-development",
-    name: "Online software you can sell (SaaS)",
-    desc: "Turn your idea into online software that customers sign up for and pay for every month.",
-    gets: ["Sign-up, secure login and monthly billing", "Each customer's data kept separate and private", "An admin panel to manage customers and plans"],
-    goodFor: "Subscription products and member platforms",
-    icon: Layers,
-  },
-  {
-    slug: "ai-solutions",
-    name: "AI & automation",
-    desc: "Let AI take on repetitive work, such as answering questions or sorting documents, so your team can focus on what matters.",
-    gets: ["Assistants that answer questions using your own documents", "Tasks that run on their own with little manual work", "A clear view of what the AI costs and how it performs"],
-    goodFor: "Customer support, paperwork, lead follow-up",
-    icon: BrainCircuit,
-  },
-  {
-    slug: "cloud-solutions",
-    name: "Hosting & cloud setup",
-    desc: "Keep your software online, secure and quick, with monitoring that spots problems early.",
-    gets: ["Hosting on trusted platforms such as AWS or Google Cloud", "Alerts that warn us before small issues become outages", "Advice to bring your monthly hosting bill down"],
-    goodFor: "Apps that must stay online and fast",
-    icon: Cloud,
-  },
-  {
-    slug: "startup-mvp",
-    name: "Launch your first version (MVP)",
-    desc: "Get a working first version in front of real users quickly, then improve it based on what they tell you.",
-    gets: ["A working first version in 6 to 10 weeks", "A landing page plus the main thing your product does", "Launched live, with all the code handed over to you"],
-    goodFor: "Founders testing a new idea",
-    icon: Rocket,
-  },
+  { slug: "web-development", name: "Websites & web apps", line: "Websites and online tools for your business.", example: "Booking systems, customer portals", icon: AppWindow },
+  { slug: "mobile-development", name: "Mobile apps", line: "One app that works on iPhone and Android.", example: "Delivery, booking and loyalty apps", icon: Smartphone },
+  { slug: "saas-development", name: "Subscription software", line: "Online software people sign up and pay for monthly.", example: "Member platforms, SaaS products", icon: Layers },
+  { slug: "ai-solutions", name: "AI & automation", line: "Let AI handle repetitive work for your team.", example: "Answering questions, sorting paperwork", icon: BrainCircuit },
+  { slug: "cloud-solutions", name: "Hosting & cloud", line: "Keep your app online, secure and fast.", example: "Apps that must never go down", icon: Cloud },
+  { slug: "startup-mvp", name: "Your first version", line: "Test your idea with a working app in 6 to 10 weeks.", example: "Founders with a new idea", icon: Rocket },
 ];
 type ServiceItem = (typeof services)[number];
 
 function ServiceCell({ s, i }: { s: ServiceItem; i: number }) {
   const Icon = s.icon;
-
-
   return (
     <motion.li {...reveal} transition={{ ...reveal.transition, delay: (i % 3) * 0.08 }} className="border-t border-border-strong">
       <Link
         to="/services/$slug"
         params={{ slug: s.slug }}
         onClick={() => trackGAEvent("service_click", { button_text: s.name, page: `/services/${s.slug}` })}
-        className="group relative flex h-full flex-col pt-8"
+        className="group flex h-full flex-col pt-7"
       >
-        <div className="relative flex items-start justify-between">
+        <div className="flex items-center justify-between">
           <Icon className="h-7 w-7 text-text-heading transition-transform duration-500 group-hover:-translate-y-1" strokeWidth={1.4} />
-          <span className="font-mono text-[12px] tabular-nums text-text-subtle">{pad(i + 1)}</span>
+          <ArrowRight className="h-5 w-5 text-text-subtle transition-[color,transform] duration-300 group-hover:translate-x-1 group-hover:text-text-heading" />
         </div>
-
-        <h3 className="relative mt-8 font-display text-[28px] font-medium leading-[1.08] tracking-[-0.03em] text-text-heading transition-transform duration-500 group-hover:translate-x-1 md:text-[30px] xl:text-[34px]">{s.name}</h3>
-        <p className="relative mt-3 text-[15px] leading-relaxed text-text-muted">{s.desc}</p>
-
-        <div className="relative mt-7">
-          <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">What you get</p>
-          <ul className="mt-4 space-y-3">
-            {s.gets.map((d) => (
-              <li key={d} className="flex gap-2.5 text-[15px] leading-snug text-text">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
-                {d}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="relative mt-auto flex items-end justify-between gap-4 pt-8">
-          <p className="text-[14px] leading-snug text-text-muted">
-            <span className="text-text-subtle">Good for: </span>
-            {s.goodFor}
-          </p>
-          <ArrowRight className="h-5 w-5 shrink-0 text-text-subtle transition-[color,transform] duration-300 group-hover:translate-x-1 group-hover:text-text-heading" />
-        </div>
+        <h3 className="mt-6 font-display text-[26px] font-medium leading-[1.1] tracking-[-0.03em] text-text-heading md:text-[28px] xl:text-[30px]">{s.name}</h3>
+        <p className="mt-2 text-[16px] leading-relaxed text-text">{s.line}</p>
+        <p className="mt-3 text-[14px] text-text-subtle">For example: {s.example}</p>
       </Link>
     </motion.li>
   );
@@ -813,21 +749,21 @@ export function Services() {
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-20">
         <div>
           <Eyebrow>What we do</Eyebrow>
-          <RevealTitle text="Six things, done *properly.*" className={`mt-6 ${titleCls}`} />
+          <RevealTitle text="What we can *build for you.*" className={`mt-6 ${titleCls}`} />
         </div>
         <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
-          No jargon. Each service says what you get in plain words. Open one for the full details, or simply tell us your problem and we will suggest the right fit.
+          Tap any service to learn more, or just tell us your problem.
         </motion.p>
       </div>
 
-      <ul className="mt-14 grid gap-x-12 gap-y-16 sm:grid-cols-2 md:mt-20 xl:grid-cols-3">
+      <ul className="mt-14 grid gap-x-12 gap-y-12 sm:grid-cols-2 md:mt-16 xl:grid-cols-3">
         {services.map((s, i) => (
           <ServiceCell key={s.slug} s={s} i={i} />
         ))}
       </ul>
 
       <motion.div {...reveal} className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[15px] text-text-muted">Not sure which one fits? Tell us what you are building and we will suggest a plan.</p>
+        <p className="text-[15px] text-text-muted">Not sure which one you need? We will help you choose.</p>
         <a
           href="#contact"
           onClick={(e) => {
