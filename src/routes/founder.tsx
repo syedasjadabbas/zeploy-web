@@ -96,7 +96,7 @@ function FounderPage() {
       <PageBlock>
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
           <motion.figure {...reveal} className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface ring-1 ring-border">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface">
               <img
                 src={ceo.image}
                 alt={`Portrait of ${ceo.name}`}
@@ -148,7 +148,7 @@ function FounderPage() {
             Four commitments every client gets, whatever the size of the project.
           </motion.p>
         </div>
-        <ul className="mt-14 grid border-l border-t border-border sm:grid-cols-2 md:mt-20 xl:grid-cols-4">
+        <ul className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 md:mt-20 xl:grid-cols-4">
           {principles.map((p, i) => {
             const Icon = p.icon;
             return (
@@ -156,12 +156,10 @@ function FounderPage() {
                 key={p.title}
                 {...reveal}
                 transition={{ ...reveal.transition, delay: i * 0.08 }}
-                className="group border-b border-r border-border p-7 transition-colors duration-300 hover:bg-surface/60 md:p-9"
+                className="group border-t border-border-strong pt-7"
               >
                 <div className="flex items-start justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border-strong bg-surface text-text-heading transition-transform duration-500 group-hover:-translate-y-1">
-                    <Icon className="h-[22px] w-[22px]" strokeWidth={1.5} />
-                  </span>
+                  <Icon className="h-7 w-7 text-text-heading transition-transform duration-500 group-hover:-translate-y-1" strokeWidth={1.4} />
                   <span className="font-mono text-[12px] tabular-nums text-text-subtle">{String(i + 1).padStart(2, "0")}</span>
                 </div>
                 <h3 className="mt-10 font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-text-heading">{p.title}</h3>
@@ -179,7 +177,7 @@ function FounderPage() {
         <div className="mt-14 grid gap-8 sm:grid-cols-2 md:mt-20 lg:max-w-[1000px]">
           {founders.map((f, i) => (
             <motion.div key={f.name} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }} className="group">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface ring-1 ring-border transition-[box-shadow] duration-500 group-hover:shadow-[0_30px_60px_-20px_rgba(47,102,240,0.45)] group-hover:ring-border-strong">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface transition-[box-shadow] duration-500 group-hover:shadow-[0_30px_60px_-20px_rgba(47,102,240,0.45)]">
                 <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.05]">
                   <img
                     src={f.image}

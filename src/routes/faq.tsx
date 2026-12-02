@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { openZee } from "@/components/zeploy/Zee";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Mail, MessageCircle, Plus, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MessageCircle, Plus, Search, Sparkles, X } from "lucide-react";
 import { PageBlock, PageShell } from "@/components/zeploy/Page";
 import { EMAIL, WHATSAPP, reveal } from "@/components/zeploy/Home";
 import { trackGAEvent } from "@/lib/analytics";
@@ -32,7 +33,11 @@ const groups = [
     faqs: [
       {
         q: "How long does a typical project take?",
-        a: "It depends on the size of the project. A first version (MVP) usually takes 6 to 10 weeks, while large systems can take 3 to 6 months. You get a detailed timeline after the first consultation.",
+        a: "It depends on how big the project is. A simple first version usually takes 6 to 10 weeks. Bigger systems can take 3 to 6 months. After the free consultation, we give you a clear timeline.",
+      },
+      {
+        q: "What is an MVP?",
+        a: "MVP stands for \"minimum viable product\". It is a simple first version of your product with only the most important features, so you can test your idea with real customers quickly and without spending too much.",
       },
       {
         q: "How much will my project cost?",
@@ -54,7 +59,7 @@ const groups = [
       },
       {
         q: "Do you build both websites and mobile apps?",
-        a: "Yes. We build websites, web apps and mobile apps for iPhone and Android, so your product works well on every device.",
+        a: "Yes. We build websites, online tools and mobile apps for both iPhone and Android, so your product works well on phones, tablets and computers.",
       },
     ],
   },
@@ -64,7 +69,7 @@ const groups = [
     faqs: [
       {
         q: "Do you provide support after launch?",
-        a: "Yes. We offer ongoing support to monitor, fix and improve your product, and to help it handle more users as your business grows.",
+        a: "Yes. After your product goes live, we keep an eye on it, fix problems, add improvements and make sure it keeps working well as more people use it.",
       },
     ],
   },
@@ -74,7 +79,7 @@ const groups = [
     faqs: [
       {
         q: "What technologies do you use?",
-        a: "We use modern, widely used tools so your product is easy to maintain and hire for: React, Next.js, Node.js, Python, FastAPI and Go, with AI models and cloud hosting on AWS and Google Cloud.",
+        a: "We use modern, popular tools that many developers know, so your product is easy to look after and grow later. You do not need to choose them yourself; we recommend what fits your project and explain why. For the curious: React and Next.js for websites, React Native for mobile apps, and hosting on trusted services such as AWS and Google Cloud.",
       },
     ],
   },
@@ -112,21 +117,82 @@ function scrollToId(id: string) {
 
 function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
   return (
-    <div className={`rounded-2xl border transition-colors duration-300 ${open ? "border-border-strong bg-surface" : "border-border hover:border-border-strong"}`}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center justify-between gap-6 px-5 py-5 text-left md:px-7 md:py-6">
-        <span className="font-display text-[19px] font-medium leading-snug tracking-[-0.01em] text-text-heading md:text-[22px]">{q}</span>
-        <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-[transform,background-color,color,border-color] duration-300 ${
-            open ? "rotate-45 border-text-heading bg-text-heading text-on-primary" : "border-border-strong text-text-muted"
-          }`}
-        >
-          <Plus className="h-4 w-4" />
-        </span>
+    <div className="border-b border-border">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="group flex w-full items-center justify-between gap-6 py-6 text-left md:py-7">
+        <span className="font-display text-[20px] font-medium leading-snug tracking-[-0.01em] text-text-heading transition-transform duration-300 group-hover:translate-x-1 md:text-[24px]">{q}</span>
+        <Plus className={`h-5 w-5 shrink-0 transition-[transform,color] duration-300 ${open ? "rotate-45 text-text-heading" : "text-text-subtle group-hover:text-text-heading"}`} />
       </button>
       <div className={`grid transition-[grid-template-rows] duration-400 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="overflow-hidden">
-          <p className="max-w-[720px] px-5 pb-6 text-[16px] leading-relaxed text-text-muted md:px-7 md:pb-7 md:text-[17px]">{a}</p>
+          <p className="max-w-[720px] pb-7 text-[16px] leading-relaxed text-text-muted md:text-[17px]">{a}</p>
         </div>
+      </div>
+    </div>
+  );
+}
+
+const zeeSuggestions = ["How much would an app cost?", "Can you build a booking website?", "How long would my project take?"];
+
+function AskZee() {
+  const [question, setQuestion] = useState("");
+  const ask = (q: string) => {
+    const text = q.trim();
+    trackGAEvent("zee_open", { button_text: text ? "FAQ ask Zee question" : "FAQ ask Zee", page: "/faq" });
+    openZee(text || undefined);
+    setQuestion("");
+  };
+
+  return (
+    <div className="border-b border-border pb-10">
+      <div className="relative flex items-start gap-4">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_8px_24px_-8px_rgba(47,102,240,0.6)]">
+          <img src="/zee-icon.webp" alt="" width="28" height="28" className="h-7 w-7 object-contain" />
+        </span>
+        <div>
+          <p className="flex items-center gap-2 font-display text-[22px] font-medium tracking-[-0.02em] text-text-heading md:text-[24px]">
+            Ask Zee <Sparkles className="h-4 w-4 text-[#8FB3FF]" />
+          </p>
+          <p className="mt-1 text-[15px] leading-relaxed text-text-muted">
+            Our AI assistant. Ask anything about working with us, in your own words, and get an answer straight away.
+          </p>
+        </div>
+      </div>
+
+      <form
+        className="relative mt-6 flex flex-col gap-2 sm:flex-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask(question);
+        }}
+      >
+        <label className="sr-only" htmlFor="ask-zee">Your question for Zee</label>
+        <input
+          id="ask-zee"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="e.g. Can you build an app for my restaurant?"
+          className="min-h-[52px] w-full rounded-full border border-border-strong bg-transparent px-5 text-[15px] text-text-heading placeholder:text-text-subtle/80 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none"
+        />
+        <button
+          type="submit"
+          className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-[15px] font-medium text-on-primary transition-colors hover:bg-primary-hover"
+        >
+          Ask Zee <ArrowRight className="h-4 w-4" />
+        </button>
+      </form>
+
+      <div className="relative mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <span className="text-[13px] text-text-subtle">Try:</span>
+        {zeeSuggestions.map((q) => (
+          <button
+            key={q}
+            type="button"
+            onClick={() => ask(q)}
+            className="text-[14px] text-text-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-text-heading hover:decoration-text-heading"
+          >
+            {q}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -154,7 +220,7 @@ function FaqPage() {
   const resultCount = filtered.reduce((n, g) => n + g.faqs.length, 0);
 
   return (
-    <PageShell eyebrow="FAQ" title="Questions, *answered.*" intro="Straight answers to what clients usually ask before we start working together.">
+    <PageShell eyebrow="FAQ" title="Questions, *answered.*" intro="Simple answers, no jargon, to what people usually ask before working with us. Can't find yours? Ask Zee, our AI assistant.">
       <PageBlock>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16 xl:gap-24">
           {/* Sidebar: topics and contact */}
@@ -169,7 +235,7 @@ function FaqPage() {
                     setQuery("");
                     setTimeout(() => scrollToId(g.id), 0);
                   }}
-                  className="flex shrink-0 items-center justify-between gap-3 rounded-full border border-border-strong px-4 py-2 text-[14px] text-text-muted transition-colors hover:text-text-heading lg:rounded-lg lg:border-0 lg:px-3 lg:py-2.5 lg:text-[15px] lg:hover:bg-surface"
+                  className="flex shrink-0 items-center justify-between gap-3 rounded-full border border-border-strong px-4 py-2 text-[14px] text-text-muted transition-colors hover:text-text-heading lg:rounded-none lg:border-0 lg:px-0 lg:py-2 lg:text-[15px]"
                 >
                   {g.title}
                   <span className="hidden font-mono text-[12px] text-text-subtle lg:inline">{g.faqs.length}</span>
@@ -177,16 +243,27 @@ function FaqPage() {
               ))}
             </nav>
 
-            <div className="mt-10 hidden rounded-2xl border border-border bg-surface/60 p-6 lg:block">
+            <div className="mt-12 hidden border-t border-border pt-8 lg:block">
               <p className="font-display text-[20px] font-medium tracking-[-0.02em] text-text-heading">Still have a question?</p>
-              <p className="mt-2 text-[14px] leading-relaxed text-text-muted">Ask us directly. We are happy to help.</p>
-              <div className="mt-5 space-y-2">
+              <p className="mt-2 text-[14px] leading-relaxed text-text-muted">Ask Zee for an instant answer, or talk to the team.</p>
+              <div className="mt-5 border-t border-border">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackGAEvent("zee_open", { button_text: "FAQ sidebar ask Zee", page: "/faq" });
+                    openZee();
+                  }}
+                  className="group flex w-full items-center gap-3 border-b border-border py-3.5 text-[15px] font-medium text-text-heading"
+                >
+                  <Sparkles className="h-4 w-4" /> Ask Zee
+                  <ArrowRight className="ml-auto h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
                 <a
                   href={WHATSAPP}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackGAEvent("whatsapp_click", { button_text: "FAQ sidebar WhatsApp" })}
-                  className="group flex items-center gap-3 rounded-xl border border-border-strong px-4 py-3 text-[14px] text-text-heading transition-colors hover:bg-surface"
+                  className="group flex items-center gap-3 border-b border-border py-3.5 text-[15px] text-text-muted transition-colors hover:text-text-heading"
                 >
                   <MessageCircle className="h-4 w-4" /> WhatsApp us
                   <ArrowUpRight className="ml-auto h-4 w-4 text-text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -194,7 +271,7 @@ function FaqPage() {
                 <a
                   href={`mailto:${EMAIL}`}
                   onClick={() => trackGAEvent("email_click", { button_text: "FAQ sidebar email" })}
-                  className="group flex items-center gap-3 rounded-xl border border-border-strong px-4 py-3 text-[14px] text-text-heading transition-colors hover:bg-surface"
+                  className="group flex items-center gap-3 border-b border-border py-3.5 text-[15px] text-text-muted transition-colors hover:text-text-heading"
                 >
                   <Mail className="h-4 w-4" /> Email us
                   <ArrowUpRight className="ml-auto h-4 w-4 text-text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -205,15 +282,16 @@ function FaqPage() {
 
           {/* Questions */}
           <div>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-text-subtle" />
+            <AskZee />
+            <div className="relative mt-10">
+              <Search className="pointer-events-none absolute left-0 top-1/2 h-5 w-5 -translate-y-1/2 text-text-subtle" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search questions, e.g. cost or support"
                 aria-label="Search questions"
-                className="w-full rounded-2xl border border-border-strong bg-bg py-4 pl-14 pr-12 text-[16px] text-text-heading placeholder:text-text-subtle/80 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="w-full border-0 border-b border-border-strong bg-transparent py-4 pl-9 pr-12 text-[17px] text-text-heading placeholder:text-text-subtle/80 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
@@ -236,7 +314,7 @@ function FaqPage() {
               {filtered.map((g) => (
                 <motion.section key={g.id} id={g.id} {...reveal} className="scroll-mt-[110px]">
                   <h2 className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">{g.title}</h2>
-                  <div className="mt-5 space-y-3">
+                  <div className="mt-4 border-t border-border-strong">
                     {g.faqs.map((f) => (
                       <FaqItem key={f.q} q={f.q} a={f.a} open={!!query || openSet.has(f.q)} onToggle={() => toggle(f.q)} />
                     ))}
@@ -245,9 +323,19 @@ function FaqPage() {
               ))}
 
               {filtered.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-border-strong p-8 text-center">
+                <div className="py-4">
                   <p className="font-display text-[22px] font-medium text-text-heading">No answers match “{query}”.</p>
-                  <p className="mt-2 text-[15px] text-text-muted">Ask us directly using the form below, or on WhatsApp.</p>
+                  <p className="mt-2 text-[15px] text-text-muted">Zee, our AI assistant, can probably help.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      trackGAEvent("zee_open", { button_text: "FAQ no results ask Zee", page: "/faq" });
+                      openZee(query);
+                    }}
+                    className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-medium text-on-primary transition-colors hover:bg-primary-hover"
+                  >
+                    <Sparkles className="h-4 w-4" /> Ask Zee “{query}”
+                  </button>
                 </div>
               )}
             </div>

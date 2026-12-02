@@ -10,7 +10,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Mail, MessageCircle, Rocket, ShoppingBag, Smartphone, Store, Truck, UtensilsCrossed, X } from "lucide-react";
+import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, CircleHelp, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Mail, MessageCircle, Rocket, ShieldCheck, ShoppingBag, Smartphone, Store, Truck, User, UtensilsCrossed, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import { services as serviceData } from "@/data/services";
@@ -379,7 +379,7 @@ function ProjectDialog({
                       {d.outcomes.map((o) => {
                         const { figure, text } = splitOutcome(o);
                         return (
-                          <div key={o} className={`rounded-xl border border-border bg-surface p-5 ${figure ? "" : "col-span-2"}`}>
+                          <div key={o} className={`border-t border-border-strong pt-4 ${figure ? "" : "col-span-2"}`}>
                             {figure && <p className="font-display text-[36px] font-medium leading-none tracking-[-0.04em] text-text-heading">{figure}</p>}
                             <p className={figure ? "mt-2 text-[13px] leading-snug text-text-muted" : "text-[15px] leading-snug text-text-heading"}>{text}</p>
                           </div>
@@ -541,7 +541,7 @@ export function Work() {
                     className="group block w-full py-6 text-left lg:py-5"
                   >
                     {/* phones and tablets: the image sits in the row */}
-                    <div className="mb-5 overflow-hidden rounded-xl border border-border bg-surface lg:hidden">
+                    <div className="mb-5 overflow-hidden rounded-xl bg-surface lg:hidden">
                       <img
                         src={`/projects/mobile/${p.image.split("/").pop()}`}
                         alt=""
@@ -588,7 +588,7 @@ export function Work() {
                 type="button"
                 onClick={() => activeItem && open(activeItem)}
                 aria-label={activeItem ? `View details for ${activeItem.name}` : undefined}
-                className="group relative block aspect-[3/2] w-full overflow-hidden rounded-xl border border-border bg-surface"
+                className="group relative block aspect-[3/2] w-full overflow-hidden rounded-xl bg-surface"
               >
                 {work.map((p) => (
                   <img
@@ -719,39 +719,24 @@ type ServiceItem = (typeof services)[number];
 function ServiceCell({ s, i }: { s: ServiceItem; i: number }) {
   const Icon = s.icon;
 
-  // Soft spotlight that follows the cursor.
-  const onMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
-  };
 
   return (
-    <motion.li {...reveal} transition={{ ...reveal.transition, delay: (i % 3) * 0.08 }} className="border-b border-r border-border">
+    <motion.li {...reveal} transition={{ ...reveal.transition, delay: (i % 3) * 0.08 }} className="border-t border-border-strong">
       <Link
         to="/services/$slug"
         params={{ slug: s.slug }}
-        onMouseMove={onMove}
         onClick={() => trackGAEvent("service_click", { button_text: s.name, page: `/services/${s.slug}` })}
-        className="group relative flex h-full flex-col overflow-hidden p-7 transition-colors duration-300 hover:bg-surface/60 md:p-9 xl:p-10"
+        className="group relative flex h-full flex-col pt-8"
       >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{ background: "radial-gradient(420px circle at var(--x, 50%) var(--y, 0%), rgba(47,102,240,0.16), transparent 60%)" }}
-        />
-
         <div className="relative flex items-start justify-between">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border-strong bg-surface text-text-heading transition-[transform,border-color] duration-500 group-hover:-translate-y-1 group-hover:border-text-subtle">
-            <Icon className="h-[22px] w-[22px]" strokeWidth={1.5} />
-          </span>
+          <Icon className="h-7 w-7 text-text-heading transition-transform duration-500 group-hover:-translate-y-1" strokeWidth={1.4} />
           <span className="font-mono text-[12px] tabular-nums text-text-subtle">{pad(i + 1)}</span>
         </div>
 
-        <h3 className="relative mt-10 font-display text-[28px] font-medium leading-[1.08] tracking-[-0.03em] text-text-heading md:text-[30px] xl:text-[34px]">{s.name}</h3>
+        <h3 className="relative mt-8 font-display text-[28px] font-medium leading-[1.08] tracking-[-0.03em] text-text-heading transition-transform duration-500 group-hover:translate-x-1 md:text-[30px] xl:text-[34px]">{s.name}</h3>
         <p className="relative mt-3 text-[15px] leading-relaxed text-text-muted">{s.desc}</p>
 
-        <div className="relative mt-7 border-t border-border pt-6">
+        <div className="relative mt-7">
           <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">What you get</p>
           <ul className="mt-4 space-y-3">
             {s.gets.map((d) => (
@@ -768,9 +753,7 @@ function ServiceCell({ s, i }: { s: ServiceItem; i: number }) {
             <span className="text-text-subtle">Good for: </span>
             {s.goodFor}
           </p>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-strong text-text-heading transition-[background-color,color,transform] duration-300 group-hover:rotate-[-45deg] group-hover:bg-primary group-hover:text-on-primary">
-            <ArrowRight className="h-4 w-4" />
-          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-text-subtle transition-[color,transform] duration-300 group-hover:translate-x-1 group-hover:text-text-heading" />
         </div>
       </Link>
     </motion.li>
@@ -786,11 +769,11 @@ export function Services() {
           <RevealTitle text="Six things, done *properly.*" className={`mt-6 ${titleCls}`} />
         </div>
         <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
-          No jargon. Each card says what you get in plain words. Open one for the full details, or simply tell us your problem and we will suggest the right fit.
+          No jargon. Each service says what you get in plain words. Open one for the full details, or simply tell us your problem and we will suggest the right fit.
         </motion.p>
       </div>
 
-      <ul className="mt-14 grid border-l border-t border-border sm:grid-cols-2 md:mt-20 xl:grid-cols-3">
+      <ul className="mt-14 grid gap-x-12 gap-y-16 sm:grid-cols-2 md:mt-20 xl:grid-cols-3">
         {services.map((s, i) => (
           <ServiceCell key={s.slug} s={s} i={i} />
         ))}
@@ -854,39 +837,34 @@ export function Industries() {
 
       <div className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
         {/* Industry tiles */}
-        <ul className="grid grid-cols-2 border-l border-t border-border sm:grid-cols-3">
+        <ul className="grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
           {industries.map((ind, i) => {
             const Icon = ind.icon;
             const isActive = i === active;
             return (
-              <motion.li key={ind.slug} {...reveal} transition={{ ...reveal.transition, delay: (i % 3) * 0.06 }} className="border-b border-r border-border">
+              <motion.li key={ind.slug} {...reveal} transition={{ ...reveal.transition, delay: (i % 2) * 0.05 }} className="border-b border-border">
                 <Link
                   to="/industries/$slug"
                   params={{ slug: ind.slug }}
                   onMouseEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
                   onClick={() => trackGAEvent("industry_click", { button_text: ind.name, page: `/industries/${ind.slug}` })}
-                  className={`group relative flex h-full min-h-[132px] flex-col justify-between gap-6 p-5 transition-colors duration-300 md:min-h-[156px] md:p-6 ${
-                    isActive ? "lg:bg-surface" : "hover:bg-surface/60"
-                  }`}
+                  className="group relative flex items-center gap-4 py-5"
                 >
-                  <span className="flex items-start justify-between">
-                    <Icon
-                      className={`h-6 w-6 transition-[color,transform] duration-300 group-hover:-translate-y-0.5 ${isActive ? "text-text-subtle lg:text-text-heading" : "text-text-subtle group-hover:text-text-heading"}`}
-                      strokeWidth={1.5}
-                    />
-                    <ArrowUpRight
-                      className={`h-4 w-4 text-text-heading transition-[opacity,transform] duration-300 ${isActive ? "opacity-0 group-hover:opacity-100 lg:opacity-100" : "opacity-0 group-hover:opacity-100"} group-hover:-translate-y-0.5 group-hover:translate-x-0.5`}
-                    />
-                  </span>
+                  <Icon
+                    className={`h-5 w-5 shrink-0 transition-colors duration-300 ${isActive ? "text-text-subtle lg:text-text-heading" : "text-text-subtle group-hover:text-text-heading"}`}
+                    strokeWidth={1.5}
+                  />
                   <span
-                    className={`font-display text-[19px] font-medium leading-tight tracking-[-0.02em] transition-colors md:text-[22px] ${
-                      isActive ? "text-text-muted group-hover:text-text-heading lg:text-text-heading" : "text-text-muted group-hover:text-text-heading"
+                    className={`flex-1 font-display text-[20px] font-medium leading-tight tracking-[-0.02em] transition-[color,transform] duration-300 md:text-[24px] ${
+                      isActive ? "text-text-muted group-hover:text-text-heading lg:translate-x-1 lg:text-text-heading" : "text-text-muted group-hover:text-text-heading"
                     }`}
                   >
                     {ind.name}
                   </span>
-                  {isActive && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-[2px] bg-text-heading lg:block" />}
+                  <ArrowUpRight
+                    className={`h-4 w-4 shrink-0 text-text-heading transition-[opacity,transform] duration-300 ${isActive ? "opacity-0 group-hover:opacity-100 lg:opacity-100" : "opacity-0 group-hover:opacity-100"} group-hover:-translate-y-0.5 group-hover:translate-x-0.5`}
+                  />
                 </Link>
               </motion.li>
             );
@@ -895,7 +873,7 @@ export function Industries() {
 
         {/* Desktop: what we build for the industry under the cursor */}
         <div className="hidden lg:block">
-          <div className="sticky top-[110px] rounded-2xl border border-border bg-surface/50 p-10 xl:p-12">
+          <div className="sticky top-[110px] border-t border-border-strong pt-8">
             <motion.div
               key={current.slug}
               initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -904,9 +882,7 @@ export function Industries() {
               aria-live="polite"
             >
               <div className="flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border-strong bg-surface text-text-heading">
-                  <CurrentIcon className="h-[22px] w-[22px]" strokeWidth={1.5} />
-                </span>
+                <CurrentIcon className="h-7 w-7 text-text-heading" strokeWidth={1.4} />
                 <span className="font-mono text-[12px] tabular-nums text-text-subtle">
                   {pad(active + 1)} / {pad(industries.length)}
                 </span>
@@ -1033,7 +1009,7 @@ export function HowWeWork() {
       {/* Step one starts here */}
       <motion.div
         {...reveal}
-        className="mt-16 flex flex-col gap-6 rounded-2xl border border-border-strong bg-surface/50 p-7 sm:flex-row sm:items-center sm:justify-between md:mt-20 md:p-10"
+        className="mt-16 flex flex-col gap-6 border-t border-border-strong pt-10 sm:flex-row sm:items-center sm:justify-between md:mt-20"
       >
         <div>
           <p className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[32px]">Ready for step one?</p>
@@ -1202,7 +1178,6 @@ export function MorePages() {
 /* ---------- CONTACT ---------- */
 const field =
   "w-full rounded-xl border border-border-strong bg-bg px-4 py-3.5 text-[16px] text-text-heading placeholder:text-text-subtle/70 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none focus:ring-0";
-const fieldLabel = "mb-2 block text-[14px] font-medium text-text";
 
 const projectTypes = ["Website or web app", "Mobile app", "SaaS product", "AI & automation", "Hosting & cloud", "First version (MVP)", "Not sure yet"];
 const budgets = ["Under $5k", "$5k to $15k", "$15k to $50k", "$50k+", "Not sure yet"];
@@ -1213,21 +1188,18 @@ const nextSteps = [
   { title: "A clear plan", text: "Scope, timeline and quote, so you can decide with confidence." },
 ];
 
-function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={selected}
-      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 text-[14px] transition-colors ${
-        selected ? "border-text-heading bg-text-heading text-on-primary" : "border-border-strong text-text-muted hover:border-text-subtle hover:text-text-heading"
-      }`}
-    >
-      {selected && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
-      {children}
-    </button>
-  );
-}
+const formSection = "flex items-center gap-2.5 text-[15px] font-medium text-text-heading";
+const fieldIcon = "pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-text-subtle";
+const iconField = `${field} pl-12`;
+const typeIcons: Record<string, typeof AppWindow> = {
+  "Website or web app": AppWindow,
+  "Mobile app": Smartphone,
+  "SaaS product": Layers,
+  "AI & automation": BrainCircuit,
+  "Hosting & cloud": Cloud,
+  "First version (MVP)": Rocket,
+  "Not sure yet": CircleHelp,
+};
 
 export function Contact({ projectType = "", title = "Have a project *in mind?*" }: { projectType?: string; title?: string }) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -1241,6 +1213,8 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
   const toggle = (k: "type" | "budget", v: string) => setFormData((f) => ({ ...f, [k]: f[k] === v ? "" : v }));
   // A detail page can pass its own project type; show it as an extra choice.
   const typeChoices = projectType && !projectTypes.includes(projectType) ? [projectType, ...projectTypes] : projectTypes;
+  const steps = [formData.name, formData.email, formData.type, formData.budget, formData.message];
+  const filled = steps.filter(Boolean).length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1292,18 +1266,16 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
             </ol>
           </motion.div>
 
-          <motion.div {...reveal} className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+          <motion.div {...reveal} className="mt-12 border-t border-border">
             <a
               href={`mailto:${EMAIL}`}
               onClick={() => {
                 trackGAEvent("email_click", { button_text: "Contact email" });
                 trackGAEvent("contact_click", { button_text: "Contact email" });
               }}
-              className="group flex items-center gap-4 rounded-2xl border border-border p-4 transition-colors hover:border-border-strong hover:bg-surface"
+              className="group flex items-center gap-4 border-b border-border py-5"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-text-heading">
-                <Mail className="h-5 w-5" strokeWidth={1.6} />
-              </span>
+              <Mail className="h-5 w-5 shrink-0 text-text-subtle transition-colors group-hover:text-text-heading" strokeWidth={1.6} />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] text-text-subtle">Email us</span>
                 <span className="block truncate text-[15px] font-medium text-text-heading">{EMAIL}</span>
@@ -1318,11 +1290,9 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
                 trackGAEvent("whatsapp_click", { button_text: "Contact WhatsApp" });
                 trackGAEvent("book_call_click", { button_text: "Contact WhatsApp" });
               }}
-              className="group flex items-center gap-4 rounded-2xl border border-border p-4 transition-colors hover:border-border-strong hover:bg-surface"
+              className="group flex items-center gap-4 border-b border-border py-5"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-text-heading">
-                <MessageCircle className="h-5 w-5" strokeWidth={1.6} />
-              </span>
+              <MessageCircle className="h-5 w-5 shrink-0 text-text-subtle transition-colors group-hover:text-text-heading" strokeWidth={1.6} />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] text-text-subtle">Prefer to chat?</span>
                 <span className="block text-[15px] font-medium text-text-heading">Message on WhatsApp</span>
@@ -1333,7 +1303,7 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
         </div>
 
         {/* Right: the form */}
-        <motion.div {...reveal} className="rounded-3xl border border-border bg-surface/60 p-6 sm:p-8 md:p-10">
+        <motion.div {...reveal} className="lg:border-l lg:border-border lg:pl-12 xl:pl-20">
           {status === "success" ? (
             <div role="status" aria-live="polite" className="flex min-h-[520px] flex-col items-start justify-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-text-heading text-on-primary">
@@ -1350,62 +1320,130 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="grid gap-7">
+            <form onSubmit={handleSubmit} className="grid gap-10">
+              {/* Header with progress */}
               <div>
-                <p className="font-display text-[26px] font-medium tracking-[-0.02em] text-text-heading">Start a project</p>
-                <p className="mt-1 text-[14px] text-text-subtle">Takes about two minutes. Fields marked * are required.</p>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="form-name" className={fieldLabel}>Your name *</label>
-                  <input id="form-name" required value={formData.name} onChange={set("name")} type="text" autoComplete="name" placeholder="Jane Smith" className={field} />
+                <div className="flex items-end justify-between gap-6">
+                  <div>
+                    <p className="font-display text-[28px] font-medium tracking-[-0.02em] text-text-heading">Start a project</p>
+                    <p className="mt-1 text-[14px] text-text-subtle">Takes about two minutes.</p>
+                  </div>
+                  <p className="shrink-0 font-mono text-[12px] tabular-nums text-text-subtle" aria-live="polite">
+                    {filled}/{steps.length} answered
+                  </p>
                 </div>
-                <div>
-                  <label htmlFor="form-email" className={fieldLabel}>Email *</label>
-                  <input id="form-email" required value={formData.email} onChange={set("email")} type="email" autoComplete="email" placeholder="jane@company.com" className={field} />
+                <div className="mt-5 h-1 overflow-hidden rounded-full bg-border">
+                  <div className="h-full rounded-full bg-text-heading transition-[width] duration-500 ease-out" style={{ width: `${(filled / steps.length) * 100}%` }} />
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="form-company" className={fieldLabel}>Company</label>
-                <input id="form-company" value={formData.company} onChange={set("company")} type="text" autoComplete="organization" placeholder="Optional" className={field} />
-              </div>
+              {/* 01 About you */}
+              <fieldset className="grid gap-5">
+                <legend className={formSection}>
+                  <span className="font-mono text-text-subtle">01</span> About you
+                </legend>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="sr-only">Your name (required)</span>
+                    <span className="relative block">
+                      <User className={fieldIcon} />
+                      <input required value={formData.name} onChange={set("name")} type="text" autoComplete="name" placeholder="Your name *" className={iconField} />
+                    </span>
+                  </label>
+                  <label className="block">
+                    <span className="sr-only">Email (required)</span>
+                    <span className="relative block">
+                      <Mail className={fieldIcon} />
+                      <input required value={formData.email} onChange={set("email")} type="email" autoComplete="email" placeholder="Email *" className={iconField} />
+                    </span>
+                  </label>
+                </div>
+                <label className="block">
+                  <span className="sr-only">Company (optional)</span>
+                  <span className="relative block">
+                    <Building2 className={fieldIcon} />
+                    <input value={formData.company} onChange={set("company")} type="text" autoComplete="organization" placeholder="Company (optional)" className={iconField} />
+                  </span>
+                </label>
+              </fieldset>
 
+              {/* 02 What you need */}
               <fieldset>
-                <legend className={fieldLabel}>What do you need?</legend>
-                <div className="flex flex-wrap gap-2">
-                  {typeChoices.map((t) => (
-                    <Chip key={t} selected={formData.type === t} onClick={() => toggle("type", t)}>
-                      {t}
-                    </Chip>
-                  ))}
+                <legend className={formSection}>
+                  <span className="font-mono text-text-subtle">02</span> What do you need?
+                </legend>
+                <div className="mt-3 grid sm:grid-cols-2 sm:gap-x-8">
+                  {typeChoices.map((t) => {
+                    const Icon = typeIcons[t] ?? AppWindow;
+                    const selected = formData.type === t;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => toggle("type", t)}
+                        aria-pressed={selected}
+                        className="group flex items-center gap-3 border-b border-border py-3.5 text-left"
+                      >
+                        <Icon className={`h-[18px] w-[18px] shrink-0 ${selected ? "text-text-heading" : "text-text-subtle group-hover:text-text-heading"}`} strokeWidth={1.6} />
+                        <span className={`flex-1 text-[15px] ${selected ? "text-text-heading" : "text-text-muted group-hover:text-text-heading"}`}>{t}</span>
+                        <span
+                          className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors ${
+                            selected ? "border-text-heading bg-text-heading text-on-primary" : "border-border-strong group-hover:border-text-subtle"
+                          }`}
+                        >
+                          {selected && <Check className="h-3 w-3" strokeWidth={3} />}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </fieldset>
 
+              {/* 03 Budget */}
               <fieldset>
-                <legend className={fieldLabel}>Rough budget</legend>
-                <div className="flex flex-wrap gap-2">
-                  {budgets.map((b) => (
-                    <Chip key={b} selected={formData.budget === b} onClick={() => toggle("budget", b)}>
-                      {b}
-                    </Chip>
-                  ))}
+                <legend className={formSection}>
+                  <span className="font-mono text-text-subtle">03</span> Rough budget
+                </legend>
+                <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border-strong bg-border-strong sm:grid-cols-3 xl:grid-cols-5">
+                  {budgets.map((b, i) => {
+                    const selected = formData.budget === b;
+                    const isLast = i === budgets.length - 1;
+                    return (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => toggle("budget", b)}
+                        aria-pressed={selected}
+                        className={`min-h-[48px] whitespace-nowrap px-3 text-[13.5px] transition-colors ${isLast ? "col-span-2 xl:col-span-1" : ""} ${
+                          selected ? "bg-text-heading font-medium text-on-primary" : "bg-bg text-text-muted hover:bg-surface-hover hover:text-text-heading"
+                        }`}
+                      >
+                        {b}
+                      </button>
+                    );
+                  })}
                 </div>
               </fieldset>
 
-              <div>
-                <label htmlFor="form-message" className={fieldLabel}>Tell us about it *</label>
-                <textarea
-                  id="form-message"
-                  required
-                  value={formData.message}
-                  onChange={set("message")}
-                  rows={4}
-                  placeholder="What would you like to build, and what problem should it solve?"
-                  className={`${field} resize-none`}
-                />
-              </div>
+              {/* 04 Details */}
+              <fieldset>
+                <legend className={formSection}>
+                  <span className="font-mono text-text-subtle">04</span> Tell us about it
+                </legend>
+                <label className="mt-5 block">
+                  <span className="sr-only">About the project (required)</span>
+                  <textarea
+                    required
+                    value={formData.message}
+                    onChange={set("message")}
+                    rows={4}
+                    maxLength={2000}
+                    placeholder="What would you like to build, and what problem should it solve? *"
+                    className={`${field} resize-none`}
+                  />
+                </label>
+                <p className="mt-2 text-right font-mono text-[12px] text-text-subtle">{formData.message.length}/2000</p>
+              </fieldset>
 
               {status === "error" && (
                 <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-text-heading">
@@ -1413,9 +1451,11 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
                 </p>
               )}
 
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[13px] text-text-subtle">Free consultation. No commitment.</p>
-                <button type="submit" disabled={status === "loading"} className={`${btnPrimary} disabled:opacity-60`}>
+              <div className="flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex items-center gap-2 text-[13px] text-text-subtle">
+                  <ShieldCheck className="h-4 w-4" strokeWidth={1.6} /> Free consultation. No commitment.
+                </p>
+                <button type="submit" disabled={status === "loading"} className={`${btnPrimary} shrink-0 whitespace-nowrap disabled:opacity-60`}>
                   {status === "loading" ? "Sending…" : (
                     <>
                       Send enquiry <ArrowRight className="h-4 w-4" />

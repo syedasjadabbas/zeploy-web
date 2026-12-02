@@ -3,11 +3,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
   ArrowUp,
+  ArrowRight,
   RotateCcw,
   ExternalLink,
   MessageSquare,
   Maximize2,
   Minimize2,
+  Sparkles,
+  Layers,
+  FolderOpen,
+  Rocket,
 } from "lucide-react";
 
 interface Message {
@@ -18,10 +23,10 @@ interface Message {
 }
 
 const SUGGESTED_PROMPTS = [
-  "What does Zeploy do?",
-  "Our services",
-  "Show me your projects",
-  "How do I start a project?",
+  { label: "What does Zeploy do?", icon: Sparkles },
+  { label: "What services do you offer?", icon: Layers },
+  { label: "Show me your projects", icon: FolderOpen },
+  { label: "How do I start a project?", icon: Rocket },
 ];
 
 // Clean, lightweight Markdown formatter for assistant responses
@@ -191,6 +196,28 @@ function FormattedContent({ text }: { text: string }) {
   return <div className="space-y-0.5 text-sm">{rendered}</div>;
 }
 
+function ZeeAvatar({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
+  return (
+  <span
+    className={`flex shrink-0 items-center justify-center rounded-full bg-white ${
+      size === "lg" ? "h-14 w-14 shadow-[0_12px_40px_-8px_rgba(47,102,240,0.7)]" : size === "md" ? "h-10 w-10" : "h-7 w-7"
+    }`}
+  >
+    <img
+      src="/zee-icon.webp"
+      alt=""
+      className={`select-none object-contain pointer-events-none ${size === "lg" ? "h-8 w-8" : size === "md" ? "h-6 w-6" : "h-4 w-4"}`}
+      draggable={false}
+    />
+  </span>
+  );
+}
+
+/** Opens the Zee chat from anywhere on the site, optionally sending a first question. */
+export function openZee(message?: string) {
+  window.dispatchEvent(new CustomEvent("zee:open", { detail: { message } }));
+}
+
 export default function Zee() {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -223,7 +250,7 @@ export default function Zee() {
 
   useEffect(() => {
     if (isOpen) {
-      scrollToBottom(true);
+      if (messages.length > 0) scrollToBottom(true);
       const timer = setTimeout(() => {
         if (window.innerWidth >= 640) {
           inputRef.current?.focus();
@@ -386,6 +413,19 @@ export default function Zee() {
     }
   };
 
+  // Let other parts of the site open the chat (see openZee).
+  const sendRef = useRef(handleSendMessage);
+  sendRef.current = handleSendMessage;
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const message = (e as CustomEvent<{ message?: string }>).detail?.message?.trim();
+      setIsOpen(true);
+      if (message) setTimeout(() => sendRef.current(message), 150);
+    };
+    window.addEventListener("zee:open", onOpen);
+    return () => window.removeEventListener("zee:open", onOpen);
+  }, []);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -411,6 +451,11 @@ export default function Zee() {
     setIsStreaming(false);
   };
 
+  const iconBtn =
+    "flex h-8 w-8 items-center justify-center rounded-full text-text-subtle transition-colors hover:bg-surface-hover hover:text-text-heading cursor-pointer";
+  const canSend = !!inputValue.trim() && !isWaiting && !isStreaming;
+
+
   return (
     <>
       {/* 1. FLOATING LAUNCHER (When Closed) */}
@@ -425,20 +470,13 @@ export default function Zee() {
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.94 }}
             aria-label="Open Zee AI Assistant"
-            className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[60] w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-primary hover:bg-primary-hover text-on-primary flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.3)] border border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg group cursor-pointer transition-all"
+            className="group fixed bottom-4 right-4 z-[60] flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-white shadow-[0_12px_32px_-8px_rgba(47,102,240,0.65)] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg sm:bottom-5 sm:right-5"
           >
-            {/* Small blue online indicator */}
-            <span className="absolute top-0 right-0 w-3 h-3 rounded-full bg-primary border-2 border-bg flex items-center justify-center">
-              <span className="w-1.5 h-1.5 rounded-full bg-on-primary animate-pulse" />
+            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#2F66F0]/30 animate-ping [animation-duration:2.6s] motion-reduce:animate-none" />
+            <img src="/zee-icon.webp" alt="" className="relative h-8 w-8 select-none object-contain pointer-events-none" draggable={false} />
+            <span className="pointer-events-none absolute right-[calc(100%+12px)] hidden whitespace-nowrap rounded-full border border-border-strong bg-bg px-3 py-1.5 text-[13px] text-text-heading opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 sm:block">
+              Ask Zee
             </span>
-
-            {/* Emblem Zee Avatar */}
-            <img
-              src="/zee-avatar.webp"
-              alt="Zee AI Assistant"
-              className="relative z-10 w-7 h-7 sm:w-8 sm:h-8 object-contain select-none pointer-events-none"
-              draggable={false}
-            />
           </motion.button>
         )}
       </AnimatePresence>
@@ -452,13 +490,13 @@ export default function Zee() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsExpanded(false)}
-            className="fixed inset-0 bg-black/70 z-[65] transition-opacity"
+            className="fixed inset-0 z-[65] bg-black/70 backdrop-blur-sm"
             aria-hidden="true"
           />
         )}
       </AnimatePresence>
 
-      {/* 3. CHAT WINDOW (Responsive: Collapsed Floating vs Expanded Workspace) */}
+      {/* 3. CHAT WINDOW */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -466,129 +504,98 @@ export default function Zee() {
             role="dialog"
             aria-labelledby={titleId}
             aria-modal="true"
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className={`fixed flex flex-col overflow-hidden select-text rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-200 ${
+            exit={{ opacity: 0, y: 20, scale: 0.97 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className={`fixed flex select-text flex-col overflow-hidden rounded-3xl border border-border-strong/70 bg-bg shadow-[0_40px_80px_-20px_rgba(0,0,0,0.85)] ${
               isExpanded
-                ? "inset-2 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 z-[70] w-[calc(100vw-16px)] sm:w-[min(920px,82vw)] h-[calc(100dvh-16px)] sm:h-[min(720px,84dvh)] max-h-[calc(100dvh-24px)] max-w-[calc(100vw-24px)]"
-                : "bottom-2 right-2 left-2 sm:left-auto sm:bottom-4 sm:right-4 z-[60] w-[calc(100vw-16px)] sm:w-[390px] sm:max-w-[calc(100vw-32px)] h-[calc(100dvh-16px)] sm:h-[min(540px,calc(100dvh-96px))] sm:max-h-[calc(100dvh-96px)]"
+                ? "inset-2 z-[70] h-[calc(100dvh-16px)] w-[calc(100vw-16px)] sm:inset-auto sm:left-1/2 sm:top-1/2 sm:h-[min(760px,86dvh)] sm:w-[min(920px,82vw)] sm:-translate-x-1/2 sm:-translate-y-1/2"
+                : "bottom-2 left-2 right-2 z-[60] h-[calc(100dvh-16px)] w-[calc(100vw-16px)] sm:bottom-5 sm:left-auto sm:right-5 sm:h-[min(620px,calc(100dvh-96px))] sm:w-[400px]"
             }`}
           >
-            {/* =================================================== */}
-            {/* HEADER (~60-64px) */}
-            {/* =================================================== */}
-            <header className="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-border flex items-center justify-between bg-surface shrink-0 gap-2">
-              <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-highlight-bg border border-highlight-border flex items-center justify-center shrink-0 overflow-hidden p-1">
-                  <img
-                    src="/zee-avatar.webp"
-                    alt="Zee Avatar"
-                    className="w-full h-full object-contain select-none pointer-events-none"
-                    draggable={false}
-                  />
-                </div>
+            {/* soft glow behind the header */}
+            <span aria-hidden="true" className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[120%] -translate-x-1/2 rounded-full bg-[#2F66F0]/20 blur-3xl" />
+
+            {/* HEADER */}
+            <header className="relative flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3.5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="relative">
+                  <ZeeAvatar size="md" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-bg bg-[#34D399]" />
+                </span>
                 <div className="min-w-0">
-                  <h2 id={titleId} className="text-xs sm:text-sm font-display font-semibold text-text-heading leading-tight truncate">
+                  <h2 id={titleId} className="truncate font-display text-[16px] font-semibold leading-tight text-text-heading">
                     Zee
                   </h2>
-                  <p className="text-[9px] sm:text-[10px] text-text-subtle leading-tight truncate">
-                    Zeploy AI Assistant
-                  </p>
+                  <p className="truncate text-[12px] leading-tight text-text-subtle">Zeploy AI assistant · Replies instantly</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                {/* Small Online Badge */}
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-medium text-accent-text bg-highlight-bg border border-highlight-border">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  Online
-                </span>
-
+              <div className="flex shrink-0 items-center gap-0.5">
                 {messages.length > 0 && (
-                  <button
-                    onClick={handleClearChat}
-                    title="Clear conversation"
-                    aria-label="Clear conversation"
-                    className="w-7 h-7 rounded-[8px] text-text-subtle hover:text-text hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                  <button onClick={handleClearChat} title="New conversation" aria-label="Start a new conversation" className={iconBtn}>
+                    <RotateCcw className="h-4 w-4" />
                   </button>
                 )}
-
-                {/* Expand / Collapse Button (Desktop and Mobile) */}
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
-                  title={isExpanded ? "Collapse to floating window" : "Expand to full workspace"}
+                  title={isExpanded ? "Make smaller" : "Make bigger"}
                   aria-label={isExpanded ? "Collapse chat" : "Expand chat"}
-                  className="w-7 h-7 rounded-[8px] text-text-subtle hover:text-text hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
+                  className={iconBtn}
                 >
-                  {isExpanded ? (
-                    <Minimize2 className="w-3.5 h-3.5" />
-                  ) : (
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  )}
+                  {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 </button>
-
-                {/* Close Button */}
                 <button
                   onClick={() => {
                     setIsOpen(false);
                     setIsExpanded(false);
                   }}
-                  title="Close chat (Esc)"
+                  title="Close (Esc)"
                   aria-label="Close chat"
-                  className="w-7 h-7 rounded-[8px] text-text-subtle hover:text-text hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
+                  className={iconBtn}
                 >
-                  <X className="w-4 h-4" />
+                  <X className="h-[18px] w-[18px]" />
                 </button>
               </div>
             </header>
 
-            {/* =================================================== */}
-            {/* CHAT AREA (Scrollable, Flex-1, Min-h-0) */}
-            {/* =================================================== */}
+            {/* CHAT AREA */}
             <div
               ref={chatContainerRef}
-              className={`flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-4 space-y-3 overscroll-contain ${
-                isExpanded ? "max-w-4xl mx-auto w-full" : ""
+              className={`relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 [scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin] ${
+                isExpanded ? "mx-auto w-full max-w-3xl" : ""
               }`}
             >
-              {/* WELCOME SCREEN */}
+              {/* WELCOME */}
               {messages.length === 0 && (
-                <div className="py-4 px-2 flex flex-col items-center text-center">
-                  <div className="w-10 h-10 rounded-2xl bg-highlight-bg border border-highlight-border flex items-center justify-center mb-2 overflow-hidden p-1.5">
-                    <img
-                      src="/zee-avatar.webp"
-                      alt="Zee Avatar"
-                      className="w-full h-full object-contain select-none pointer-events-none"
-                      draggable={false}
-                    />
-                  </div>
-                  <h3 className="font-display font-semibold text-text-heading text-sm sm:text-base tracking-[-0.022em]">
-                    Hi, I&apos;m Zee.
-                  </h3>
-                  <p className="text-xs text-accent-text mt-0.5 font-medium">
-                    Zeploy&apos;s AI assistant.
-                  </p>
-                  <p className="text-xs text-text-muted mt-1.5 max-w-[280px] leading-relaxed">
-                    Ask me about our services, projects, team, process, or how we work.
+                <div className="flex flex-col items-center px-1 pt-1 text-center">
+                  <ZeeAvatar size="lg" />
+                  <h3 className="mt-4 font-display text-[22px] font-semibold tracking-[-0.02em] text-text-heading">Hi, I&apos;m Zee</h3>
+                  <p className="mt-2 max-w-[300px] text-[14px] leading-relaxed text-text-muted">
+                    Ask me anything about Zeploy: our services, past projects, timelines or how to get started.
                   </p>
 
-                  {/* Compact Suggestion Chips */}
-                  <div className={`w-full mt-4 flex flex-col gap-1.5 ${isExpanded ? "sm:grid sm:grid-cols-2 max-w-lg" : ""}`}>
-                    {SUGGESTED_PROMPTS.map((prompt) => (
+                  <div className={`mt-6 w-full border-t border-border text-left ${isExpanded ? "max-w-xl" : ""}`}>
+                    {SUGGESTED_PROMPTS.map(({ label, icon: Icon }) => (
                       <button
-                        key={prompt}
-                        onClick={() => handleSendMessage(prompt)}
-                        className="text-left text-xs text-text bg-bg hover:bg-surface-hover border border-border-strong px-3 py-2 rounded-[8px] transition-all flex items-center justify-between group cursor-pointer"
+                        key={label}
+                        onClick={() => handleSendMessage(label)}
+                        className="group flex w-full cursor-pointer items-center gap-3 border-b border-border py-3.5 text-left"
                       >
-                        <span>{prompt}</span>
-                        <ArrowUp className="w-3 h-3 text-text-subtle group-hover:text-accent-text transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 shrink-0 ml-2" />
+                        <Icon className="h-[18px] w-[18px] text-text-subtle transition-colors group-hover:text-text-heading" strokeWidth={1.6} />
+                        <span className="flex-1 text-[14px] text-text transition-colors group-hover:text-text-heading">{label}</span>
+                        <ArrowRight className="h-4 w-4 text-text-subtle transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-text-heading" />
                       </button>
                     ))}
                   </div>
+
+                  <button
+                    onClick={handleContactClick}
+                    className="mt-6 inline-flex cursor-pointer items-center gap-1.5 text-[13px] text-text-subtle transition-colors hover:text-text-heading"
+                  >
+                    Prefer a person? Talk to the team <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               )}
 
@@ -598,17 +605,20 @@ export default function Zee() {
                   key={msg.id}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className={`flex flex-col ${
-                    msg.role === "user" ? "items-end" : "items-start"
-                  }`}
+                  transition={{ duration: 0.18 }}
+                  className={`flex gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
+                  {msg.role === "assistant" && (
+                    <span className="mt-0.5">
+                      <ZeeAvatar />
+                    </span>
+                  )}
                   <div
-                    className={`${
+                    className={
                       msg.role === "user"
-                        ? "bg-highlight-bg border border-highlight-border text-text font-medium rounded-2xl rounded-tr-xs px-3.5 py-2.5 text-sm max-w-[85%] sm:max-w-[78%]"
-                        : "bg-bg border border-border text-text rounded-2xl rounded-tl-xs px-3.5 py-3 text-sm leading-relaxed max-w-[88%] sm:max-w-[82%]"
-                    }`}
+                        ? "max-w-[82%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[14px] font-medium text-on-primary"
+                        : "max-w-[88%] pt-0.5 text-[14px] leading-relaxed text-text"
+                    }
                   >
                     {msg.role === "user" ? (
                       <p className="whitespace-pre-wrap">{msg.content}</p>
@@ -616,21 +626,21 @@ export default function Zee() {
                       <>
                         <FormattedContent text={msg.content} />
                         {msg.isError && (
-                          <div className="mt-2.5 pt-2 border-t border-border flex items-center gap-2">
+                          <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
                             <button
                               onClick={() => {
                                 const lastUser = [...messages].reverse().find((m) => m.role === "user");
                                 if (lastUser) handleSendMessage(lastUser.content);
                               }}
-                              className="px-2.5 py-1 rounded-[8px] border border-border-strong bg-transparent hover:bg-surface-hover text-text text-xs font-medium transition-colors cursor-pointer"
+                              className="cursor-pointer rounded-full border border-border-strong px-3 py-1.5 text-xs font-medium text-text transition-colors hover:bg-surface-hover"
                             >
                               Try again
                             </button>
                             <button
                               onClick={handleContactClick}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors cursor-pointer"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary transition-colors hover:bg-primary-hover"
                             >
-                              <MessageSquare className="w-3 h-3" />
+                              <MessageSquare className="h-3 w-3" />
                               Contact Zeploy
                             </button>
                           </div>
@@ -641,17 +651,16 @@ export default function Zee() {
                 </motion.div>
               ))}
 
-              {/* TINY TYPING INDICATOR */}
+              {/* TYPING INDICATOR */}
               {isWaiting && (
-                <motion.div
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-start"
-                >
-                  <div className="bg-bg border border-border rounded-2xl rounded-tl-xs px-3 py-2 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:-0.15s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" />
+                <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="flex items-start gap-2.5">
+                  <span className="mt-0.5">
+                    <ZeeAvatar />
+                  </span>
+                  <div className="flex items-center gap-1.5 py-2.5">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-subtle [animation-delay:-0.3s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-subtle [animation-delay:-0.15s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-subtle" />
                   </div>
                 </motion.div>
               )}
@@ -659,36 +668,39 @@ export default function Zee() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* =================================================== */}
-            {/* INPUT AREA (Fixed height, shrink-0) */}
-            {/* =================================================== */}
-            <div className="p-2.5 sm:p-3 border-t border-border bg-surface shrink-0">
-              <div className={`relative flex items-center gap-2 bg-surface border border-border-strong focus-within:border-primary rounded-2xl px-3 py-1.5 transition-all ${isExpanded ? "max-w-4xl mx-auto" : ""}`}>
+            {/* INPUT */}
+            <div className="relative shrink-0 border-t border-border px-3 pb-3 pt-3">
+              <div
+                className={`flex items-end gap-2 rounded-2xl border border-border-strong bg-surface/60 py-1.5 pl-4 pr-1.5 transition-colors focus-within:border-text-subtle ${
+                  isExpanded ? "mx-auto max-w-3xl" : ""
+                }`}
+              >
                 <textarea
                   ref={inputRef}
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask Zee anything..."
+                  placeholder="Type your question..."
                   rows={1}
                   disabled={isWaiting || isStreaming}
                   aria-label="Ask Zee anything"
-                  className="bg-transparent text-text placeholder:text-text-subtle text-xs sm:text-sm py-1 outline-none w-full resize-none max-h-20 min-h-[28px] sm:min-h-[30px] leading-snug font-sans disabled:opacity-50"
+                  className="max-h-24 min-h-[40px] w-full resize-none bg-transparent py-2.5 font-sans text-[14px] leading-snug text-text-heading outline-none placeholder:text-text-subtle disabled:opacity-50"
                   style={{ height: "auto" }}
                 />
                 <button
                   onClick={() => handleSendMessage()}
-                  disabled={!inputValue.trim() || isWaiting || isStreaming}
+                  disabled={!canSend}
                   aria-label="Send message"
-                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-[8px] flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                    inputValue.trim() && !isWaiting && !isStreaming
-                      ? "bg-primary hover:bg-primary-hover text-on-primary scale-100"
-                      : "bg-surface-hover text-text-subtle cursor-not-allowed"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                    canSend ? "cursor-pointer bg-primary text-on-primary hover:bg-primary-hover" : "cursor-not-allowed bg-surface-hover text-text-subtle"
                   }`}
                 >
-                  <ArrowUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <ArrowUp className="h-4 w-4" />
                 </button>
               </div>
+              <p className={`mt-2 text-center text-[11px] text-text-subtle ${isExpanded ? "mx-auto max-w-3xl" : ""}`}>
+                Zee is an AI and can make mistakes. For quotes, talk to the team.
+              </p>
             </div>
           </motion.div>
         )}

@@ -147,7 +147,7 @@ export function DetailPageLayout({
           </div>
         </Wrap>
         <Wrap className="pb-20 md:pb-28">
-          <div className="aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-surface">
+          <div className="aspect-[16/9] overflow-hidden rounded-2xl bg-surface">
             <img src={image} alt={imageAlt} width="1600" height="900" fetchPriority="high" className="h-full w-full object-cover" />
           </div>
         </Wrap>

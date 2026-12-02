@@ -315,7 +315,7 @@ export default function Nav() {
               goTo(e, "contact");
               trackGAEvent("contact_click", { button_text: "Start a project" });
             }}
-            className="hidden h-10 items-center rounded-[6px] bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover sm:inline-flex"
+            className="hidden h-10 shrink-0 items-center whitespace-nowrap rounded-[6px] bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover sm:inline-flex"
           >
             Start a project
           </a>
