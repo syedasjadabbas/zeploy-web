@@ -38,7 +38,7 @@ function Block({ eyebrow, title, children }: { eyebrow: string; title?: string; 
         <motion.div {...reveal} className="mb-10 md:mb-14">
           <Eyebrow>{eyebrow}</Eyebrow>
           {title && (
-            <RevealTitle text={title} className="mt-6 max-w-[860px] font-display font-medium tracking-[-0.03em] text-[40px] md:text-[56px] leading-[1.02] text-text-heading" />
+            <RevealTitle text={title} className="mt-6 max-w-[860px] font-display font-medium tracking-[-0.03em] text-[clamp(34px,4.2vw,56px)] leading-[1.02] text-text-heading" />
           )}
         </motion.div>
         {children}
@@ -115,7 +115,7 @@ export function DetailPageLayout({
           </nav>
           <div className="mt-10">
             <Eyebrow>{category === "Service" ? "Service" : "Industry"}</Eyebrow>
-            <h1 className="mt-8 max-w-[980px] font-display font-medium tracking-[-0.03em] text-[52px] sm:text-[72px] lg:text-[96px] leading-[0.98] text-text-heading">
+            <h1 className="mt-8 max-w-[980px] font-display font-medium tracking-[-0.03em] text-[clamp(42px,6.8vw,96px)] leading-[0.98] text-text-heading">
               <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]"><span className="rise" style={{ animationDelay: "0.1s" }}>{title}</span></span>
             </h1>
             <p className="mt-8 max-w-[620px] text-lg md:text-xl leading-relaxed text-text-muted">{tagline}</p>

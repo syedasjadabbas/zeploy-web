@@ -49,7 +49,7 @@ function ReliabilityPage() {
           {figures.map((f, i) => (
             <motion.div key={f.label} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }} className="flex flex-col-reverse border-t border-border-strong pt-6">
               <dt className="mt-3 text-sm text-text-subtle">{f.label}</dt>
-              <dd className="font-display text-[48px] font-medium leading-none tracking-[-0.03em] text-text-heading tabular-nums md:text-[64px]">{f.value}</dd>
+              <dd className="font-display text-[clamp(36px,4.6vw,64px)] font-medium leading-none tracking-[-0.03em] text-text-heading tabular-nums">{f.value}</dd>
             </motion.div>
           ))}
         </dl>

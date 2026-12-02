@@ -81,7 +81,7 @@ export function RevealTitle({ text, className = "", as = "h2" }: { text: string;
   );
 }
 
-export const titleCls = "font-display font-medium tracking-[-0.03em] text-[44px] md:text-[64px] lg:text-[76px] leading-[1] text-text-heading";
+export const titleCls = "font-display font-medium tracking-[-0.03em] text-[clamp(36px,5.4vw,76px)] leading-[1] text-text-heading";
 
 /** Card that follows the pointer in 3D. */
 function HoverTilt({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -178,7 +178,7 @@ export function Hero() {
           <div className="fade-in" style={{ animationDelay: "0.1s" }}>
             <Eyebrow>Software engineering studio</Eyebrow>
           </div>
-          <h1 className="mt-8 font-display font-medium tracking-[-0.03em] text-[46px] leading-[1.02] text-text-heading sm:text-[68px] lg:text-[84px] xl:text-[104px] 2xl:text-[120px]">
+          <h1 className="mt-8 font-display font-medium tracking-[-0.03em] text-[clamp(40px,7.2vw,120px)] leading-[1.02] text-text-heading">
             {heroLines.map((l, i) => (
               <span key={l.text} className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
                 <span className={`rise ${l.italic ? "text-text-muted" : ""}`} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>
@@ -200,7 +200,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="fade-in relative w-full pt-6 lg:pt-0" style={{ animationDelay: "0.4s" }}>
+        <div className="fade-in relative w-full pt-10 lg:pt-0 lg:pr-16 xl:pr-24" style={{ animationDelay: "0.4s" }}>
           <ZeeHero />
         </div>
       </Wrap>
@@ -214,7 +214,7 @@ export function Hero() {
           ].map(([n, lbl]) => (
             <div key={lbl} className="flex flex-col-reverse">
               <dt className="mt-2 text-[13px] text-text-subtle md:text-sm">{lbl}</dt>
-              <dd className="font-display font-medium tracking-[-0.03em] text-[44px] leading-none text-text-heading tabular-nums md:text-[64px]">
+              <dd className="font-display font-medium tracking-[-0.03em] text-[clamp(34px,4.6vw,64px)] leading-none text-text-heading tabular-nums">
                 <CountUp value={n} delay={0.9} />
               </dd>
             </div>
@@ -223,7 +223,7 @@ export function Hero() {
       </Wrap>
 
       <div aria-hidden="true" className="overflow-hidden border-y border-border py-6 md:py-8">
-        <div className="marquee flex w-max gap-12 whitespace-nowrap font-display font-medium tracking-[-0.03em] text-[32px] text-text-muted md:text-[44px]">
+        <div className="marquee flex w-max gap-12 whitespace-nowrap font-display font-medium tracking-[-0.03em] text-[clamp(26px,3.2vw,44px)] text-text-muted">
           {[...marqueeItems, ...marqueeItems].map((m, i) => (
             <span key={i} className="flex items-center gap-12">
               {m}
@@ -1234,7 +1234,7 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
         {/* Left: invitation, what happens next, direct contact */}
         <div>
           <Eyebrow>Contact</Eyebrow>
-          <RevealTitle text={title} className="mt-6 font-display text-[48px] font-medium leading-[0.98] tracking-[-0.03em] text-text-heading md:text-[72px] lg:text-[84px]" />
+          <RevealTitle text={title} className="mt-6 font-display text-[clamp(40px,6vw,84px)] font-medium leading-[0.98] tracking-[-0.03em] text-text-heading" />
           <motion.p {...reveal} className="mt-7 max-w-[440px] text-lg leading-relaxed text-text-muted">
             Tell us what you are building. You do not need a technical brief, just a few lines in your own words.
           </motion.p>
@@ -1636,7 +1636,7 @@ export function Footer() {
           whileInView={{ y: "0%", opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 1.2, ease: EASE }}
-          className="-mb-[0.12em] select-none bg-gradient-to-b from-text-heading via-text-heading/70 to-text-heading/0 bg-clip-text font-display text-[32.5vw] font-medium leading-[0.9] tracking-[-0.05em] text-transparent"
+          className="-mb-[0.12em] select-none bg-gradient-to-b from-text-heading via-text-heading/70 to-text-heading/0 bg-clip-text font-display text-[calc(32.5vw_/_var(--page-zoom))] font-medium leading-[0.9] tracking-[-0.05em] text-transparent"
         >
           Zeploy
         </motion.p>

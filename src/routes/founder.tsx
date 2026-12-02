@@ -119,7 +119,7 @@ function FounderPage() {
               “
             </span>
             <blockquote className="mt-4">
-              <p className="font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-text-heading md:text-[42px] xl:text-[50px]">
+              <p className="font-display text-[clamp(26px,3.6vw,50px)] font-medium leading-[1.2] tracking-[-0.02em] text-text-heading">
                 At Zeploy, our goal is simple: build software that solves real business problems.
               </p>
               <p className="mt-6 max-w-[620px] text-lg leading-relaxed text-text-muted md:text-xl">
@@ -208,7 +208,7 @@ function FounderPage() {
           {stats.map((s) => (
             <motion.div key={s.label} {...reveal} className="flex flex-col-reverse border-t border-border-strong pt-6">
               <dt className="mt-2 text-[13px] text-text-subtle md:text-sm">{s.label}</dt>
-              <dd className="font-display text-[44px] font-medium leading-none tracking-[-0.03em] text-text-heading tabular-nums md:text-[72px]">
+              <dd className="font-display text-[clamp(34px,5vw,72px)] font-medium leading-none tracking-[-0.03em] text-text-heading tabular-nums">
                 <CountUp value={s.value} />
               </dd>
             </motion.div>

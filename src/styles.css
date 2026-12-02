@@ -287,3 +287,32 @@
   }
 }
 
+
+/*
+ * Keep the page in proportion on very wide viewports, including when the
+ * browser is zoomed out: above ~2000 CSS px the page content scales up so it
+ * never shrinks into a small strip. Zooming in is left to the browser (needed
+ * for accessibility); the layout adapts through fluid type and breakpoints.
+ * Overlays (dialogs, Zee chat) render outside <main> and are not scaled.
+ */
+:root {
+  --page-zoom: 1;
+}
+@media (min-width: 2000px) {
+  :root { --page-zoom: 1.1; }
+}
+@media (min-width: 2300px) {
+  :root { --page-zoom: 1.25; }
+}
+@media (min-width: 2700px) {
+  :root { --page-zoom: 1.45; }
+}
+@media (min-width: 3200px) {
+  :root { --page-zoom: 1.7; }
+}
+@media (min-width: 3800px) {
+  :root { --page-zoom: 2; }
+}
+main > * {
+  zoom: var(--page-zoom);
+}
