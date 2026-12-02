@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, ChevronDown, CircleHelp, Facebook, Instagram, Linkedin, Menu, NotebookPen, Quote, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Mail, MessageCircle, CircleHelp, Facebook, Instagram, Linkedin, Menu, NotebookPen, Quote, ShieldCheck, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { trackGAEvent } from "../../lib/analytics";
 import imgAsjad from "@/assets/images/asjad.webp";
+import { EMAIL, WHATSAPP } from "./Home";
 
 const links = [
   { href: "/#work", label: "Work", id: "work" },
@@ -40,11 +41,15 @@ function SocialLinks({ where, className = "", size = "sm" }: { where: string; cl
 }
 
 const pages = [
-  { to: "/founder", label: "A word from the founder", desc: "Why Zeploy exists and how we work", icon: Quote },
-  { to: "/reliability", label: "Reliability", desc: "How we build, test and ship", icon: ShieldCheck },
-  { to: "/notes", label: "Engineering notes", desc: "Write-ups from the team", icon: NotebookPen },
-  { to: "/faq", label: "FAQ", desc: "Timelines, pricing and support", icon: CircleHelp },
+  { to: "/founder", label: "A word from the founder", desc: "Why Zeploy exists and the standards we hold ourselves to", icon: Quote, avatar: true },
+  { to: "/reliability", label: "Reliability", desc: "How we build, test and ship software that stays up", icon: ShieldCheck, avatar: false },
+  { to: "/notes", label: "Engineering notes", desc: "Practical write-ups from the team", icon: NotebookPen, avatar: false },
+  { to: "/faq", label: "FAQ", desc: "Timelines, pricing, ownership and support", icon: CircleHelp, avatar: false },
 ] as const;
+const menuGroups = [
+  { title: "Company", items: pages.slice(0, 2) },
+  { title: "Resources", items: pages.slice(2) },
+];
 
 function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
   const [open, setOpen] = useState(false);
@@ -95,96 +100,129 @@ function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: 
           className={`absolute inset-x-0 bottom-2.5 h-px origin-left bg-text-heading transition-transform duration-300 ${active ? "scale-x-100" : "scale-x-0"}`}
         />
       </button>
+      {/* Mega menu: full width under the header */}
       <div
-        className={`absolute left-1/2 top-full w-[620px] -translate-x-1/2 pt-4 transition-[opacity,transform] duration-200 ease-out ${
-          open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-1.5 opacity-0"
+        className={`fixed inset-x-0 top-[62px] z-40 pt-[14px] transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-2 opacity-0"
         }`}
       >
-        <div className="overflow-hidden rounded-2xl border border-border-strong/70 bg-bg shadow-[0_32px_64px_-16px_rgba(0,0,0,0.7)]">
-          <div className="grid grid-cols-[250px_minmax(0,1fr)] gap-2 p-2">
-            {/* Featured: the founder's note */}
-            <Link
-              to="/founder"
-              onClick={() => {
-                setOpen(false);
-                trackGAEvent("page_link_click", { button_text: "Founder featured Nav", page: "/founder" });
-              }}
-              aria-current={currentPath === "/founder" ? "page" : undefined}
-              className={`group/feat relative flex flex-col overflow-hidden rounded-xl border border-border bg-surface transition-[opacity,transform,border-color] duration-300 ease-out hover:border-border-strong ${
-                open ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
-              }`}
-              style={{ transitionDelay: open ? "40ms" : "0ms" }}
-            >
-              <span className="relative block h-[150px] overflow-hidden">
-                <img
-                  src={imgAsjad}
-                  alt=""
-                  width="250"
-                  height="150"
-                  loading="lazy"
-                  className="h-full w-full scale-[1.25] object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover/feat:scale-[1.32]"
-                />
-                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-surface via-surface/10 to-transparent" />
-              </span>
-              <span className="flex flex-1 flex-col p-4 pt-1">
-                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-text-subtle">A word from the founder</span>
-                <span className="mt-2 text-[14px] leading-snug text-text-heading">“Build software that solves real business problems.”</span>
-                <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-text-muted transition-colors group-hover/feat:text-text-heading">
-                  Read the note <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/feat:translate-x-0.5" />
-                </span>
-              </span>
-            </Link>
+        <div className="mx-auto max-w-[1920px] px-5 md:px-10 lg:px-16 xl:px-20">
+          <div className="relative overflow-hidden rounded-2xl border border-border-strong/70 bg-bg/95 shadow-[0_40px_80px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+            {/* subtle texture */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(var(--color-border)_1px,transparent_1px),linear-gradient(90deg,var(--color-border)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_70%)]"
+            />
+            <div className="relative grid grid-cols-[1fr_1fr_1.15fr] gap-2 p-3">
+              {menuGroups.map((g, gi) => (
+                <div key={g.title} className="p-4">
+                  <p className="px-3 text-[11px] font-medium uppercase tracking-[0.2em] text-text-subtle">{g.title}</p>
+                  <ul className="mt-3 space-y-1">
+                    {g.items.map((p, i) => {
+                      const Icon = p.icon;
+                      const current = currentPath === p.to;
+                      return (
+                        <li
+                          key={p.to}
+                          className={`transition-[opacity,transform] duration-500 ease-out ${open ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0"}`}
+                          style={{ transitionDelay: open ? `${60 + (gi * 2 + i) * 45}ms` : "0ms" }}
+                        >
+                          <Link
+                            to={p.to}
+                            onClick={() => {
+                              setOpen(false);
+                              trackGAEvent("page_link_click", { button_text: `${p.label} Nav`, page: p.to });
+                            }}
+                            aria-current={current ? "page" : undefined}
+                            className={`group/item flex gap-4 rounded-xl p-3 transition-colors hover:bg-surface focus-visible:bg-surface ${current ? "bg-surface" : ""}`}
+                          >
+                            {p.avatar ? (
+                              <img
+                                src={imgAsjad}
+                                alt=""
+                                width="44"
+                                height="44"
+                                loading="lazy"
+                                className="h-11 w-11 shrink-0 rounded-xl object-cover object-[center_15%] ring-1 ring-border-strong"
+                              />
+                            ) : (
+                              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-gradient-to-b from-surface-hover to-surface text-text-muted transition-colors group-hover/item:text-text-heading">
+                                <Icon className="h-5 w-5" strokeWidth={1.5} />
+                              </span>
+                            )}
+                            <span className="min-w-0">
+                              <span className="flex items-center gap-1.5 text-[15px] font-medium text-text-heading">
+                                {p.label}
+                                <ArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-[opacity,transform] duration-200 group-hover/item:translate-x-0 group-hover/item:opacity-100" />
+                              </span>
+                              <span className="mt-1 block text-[13.5px] leading-snug text-text-subtle">{p.desc}</span>
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
 
-            {/* Other pages */}
-            <ul className="flex flex-col justify-center gap-1">
-              {pages
-                .filter((p) => p.to !== "/founder")
-                .map((p, i) => {
-                  const Icon = p.icon;
-                  const current = currentPath === p.to;
-                  return (
-                    <li
-                      key={p.to}
-                      className={`transition-[opacity,transform] duration-300 ease-out ${open ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`}
-                      style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
-                    >
-                      <Link
-                        to={p.to}
-                        onClick={() => {
-                          setOpen(false);
-                          trackGAEvent("page_link_click", { button_text: `${p.label} Nav`, page: p.to });
-                        }}
-                        aria-current={current ? "page" : undefined}
-                        className={`group/item flex items-center gap-4 rounded-xl px-4 py-3.5 transition-colors hover:bg-surface focus-visible:bg-surface ${current ? "bg-surface" : ""}`}
-                      >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-text-muted transition-[color,border-color,transform] duration-300 group-hover/item:-translate-y-0.5 group-hover/item:border-border-strong group-hover/item:text-text-heading">
-                          <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block whitespace-nowrap text-[15px] font-medium text-text-heading">{p.label}</span>
-                          <span className="mt-0.5 block truncate text-[13px] text-text-subtle">{p.desc}</span>
-                        </span>
-                        <ArrowRight className="h-4 w-4 shrink-0 -translate-x-1 text-text-heading opacity-0 transition-[opacity,transform] duration-200 group-hover/item:translate-x-0 group-hover/item:opacity-100" />
-                      </Link>
-                    </li>
-                  );
-                })}
-            </ul>
-          </div>
-          <div className="flex items-center justify-between gap-6 border-t border-border bg-surface/60 px-6 py-4">
-            <p className="text-[13px] text-text-subtle">Have a project in mind?</p>
-            <a
-              href="/#contact"
-              onClick={(e) => {
-                setOpen(false);
-                onContact(e);
-                trackGAEvent("contact_click", { button_text: "More menu contact" });
-              }}
-              className="group/cta inline-flex items-center gap-1.5 text-[14px] font-medium text-text-heading"
-            >
-              Talk to the team
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
-            </a>
+              {/* Featured: start a project */}
+              <div
+                className={`relative overflow-hidden rounded-xl border border-border-strong bg-gradient-to-br from-[#13234A] via-surface to-[#0F1D3A] p-7 transition-[opacity,transform] duration-500 ease-out ${
+                  open ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0"
+                }`}
+                style={{ transitionDelay: open ? "120ms" : "0ms" }}
+              >
+                <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#2F66F0]/25 blur-3xl" />
+                <p className="relative text-[11px] font-medium uppercase tracking-[0.2em] text-text-subtle">Start a project</p>
+                <p className="relative mt-4 font-display text-[26px] font-medium leading-[1.1] tracking-[-0.02em] text-text-heading">
+                  Have an idea? Let us turn it into a plan.
+                </p>
+                <p className="relative mt-3 text-[14px] leading-relaxed text-text-muted">Free consultation, then a clear scope, timeline and quote.</p>
+                <dl className="relative mt-6 flex gap-6 border-t border-border-strong/70 pt-5">
+                  {[
+                    ["50+", "Projects"],
+                    ["30+", "Clients"],
+                    ["6", "Countries"],
+                  ].map(([n, l]) => (
+                    <div key={l} className="flex flex-col-reverse">
+                      <dt className="mt-1 text-[12px] text-text-subtle">{l}</dt>
+                      <dd className="font-display text-[22px] font-medium leading-none tracking-[-0.02em] text-text-heading">{n}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="relative mt-6 flex gap-2">
+                  <a
+                    href="/#contact"
+                    onClick={(e) => {
+                      setOpen(false);
+                      onContact(e);
+                      trackGAEvent("contact_click", { button_text: "Mega menu start a project" });
+                    }}
+                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-on-primary transition-colors hover:bg-primary-hover"
+                  >
+                    Start a project <ArrowRight className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={WHATSAPP}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Message us on WhatsApp"
+                    title="WhatsApp"
+                    onClick={() => trackGAEvent("whatsapp_click", { button_text: "Mega menu WhatsApp" })}
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-border-strong text-text-heading transition-colors hover:bg-surface-hover"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative flex items-center justify-between gap-6 border-t border-border px-7 py-4 text-[13px] text-text-subtle">
+              <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 transition-colors hover:text-text-heading">
+                <Mail className="h-4 w-4" /> {EMAIL}
+              </a>
+              <p>Pakistan · Serving clients worldwide</p>
+            </div>
           </div>
         </div>
       </div>
