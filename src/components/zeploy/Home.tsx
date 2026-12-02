@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AnimatePresence,
   animate,
   motion,
   useInView,
@@ -455,22 +456,47 @@ const GROUP: Record<string, Exclude<Filter, "All">> = {
   "TuneBox Studio": "Consumer apps",
 };
 
-const MOBILE_LIMIT = 4;
+/** Where a card sits in the 3D showcase, given its distance from the centre. */
+function coverflow(offset: number, narrow: boolean) {
+  const abs = Math.abs(offset);
+  const spread = narrow ? 62 : 46; // % of the stage width between neighbours
+  return {
+    x: `${offset * spread}%`,
+    rotateY: Math.max(-48, Math.min(48, -offset * 38)),
+    scale: abs === 0 ? 1 : Math.max(0.62, 0.84 - (abs - 1) * 0.1),
+    z: -abs * 140,
+    opacity: abs > 2 ? 0 : abs === 2 ? 0.35 : abs === 1 ? 0.7 : 1,
+    zIndex: 20 - abs,
+  };
+}
 
 export function Work() {
+  const reduce = useReducedMotion();
   const [filter, setFilter] = useState<Filter>("All");
-  const [active, setActive] = useState(work[0].name);
+  const [index, setIndex] = useState(0);
   const [openName, setOpenName] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const dragged = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   const list = filter === "All" ? work : work.filter((p) => GROUP[p.name] === filter);
-  const activeItem = list.find((p) => p.name === active) ?? list[0];
+  const current = list[Math.min(index, list.length - 1)];
+  const details = projects.find((x) => x.name === current.name);
   const openIdx = openName === null ? -1 : list.findIndex((p) => p.name === openName);
+
+  const go = (i: number) => setIndex((i + list.length) % list.length);
+  const move = (delta: number) => setIndex((cur) => (cur + delta + list.length) % list.length);
 
   const pickFilter = (f: Filter) => {
     setFilter(f);
-    const next = f === "All" ? work : work.filter((p) => GROUP[p.name] === f);
-    setActive(next[0].name);
+    setIndex(0);
     trackGAEvent("portfolio_click", { button_text: `Filter ${f}` });
   };
 
@@ -481,154 +507,186 @@ export function Work() {
 
   const step = (dir: 1 | -1) => {
     if (openIdx < 0) return;
-    const next = list[(openIdx + dir + list.length) % list.length];
-    setOpenName(next.name);
-    setActive(next.name);
+    const nextIdx = (openIdx + dir + list.length) % list.length;
+    setOpenName(list[nextIdx].name);
+    setIndex(nextIdx);
   };
 
   const count = (f: Filter) => (f === "All" ? work.length : work.filter((p) => GROUP[p.name] === f).length);
+  const firstSentence = details?.desc.split(". ")[0].replace(/\.$/, "");
+  const result = details?.outcomes?.[0];
+  const arrowBtn =
+    "flex h-12 w-12 items-center justify-center rounded-full border border-border-strong text-text-heading transition-[background-color,transform] duration-200 hover:bg-surface active:scale-95";
 
   return (
-    <section id="work" className="relative scroll-mt-[76px] border-t border-border py-24 md:py-32">
+    <section id="work" className="relative scroll-mt-[76px] overflow-hidden border-t border-border py-24 md:py-32">
       <Wrap>
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Eyebrow>Selected work</Eyebrow>
             <RevealTitle text="Products we have *shipped.*" className={`mt-6 ${titleCls}`} />
           </div>
-          <div role="group" aria-label="Filter projects" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
+          <div role="group" aria-label="Filter projects" className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0 lg:justify-end">
             {FILTERS.map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => pickFilter(f)}
                 aria-pressed={filter === f}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full border px-4 text-[14px] transition-colors ${
-                  filter === f ? "border-text-heading bg-text-heading text-on-primary" : "border-border-strong text-text-muted hover:text-text-heading"
+                className={`relative inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full px-4 text-[14px] transition-colors ${
+                  filter === f ? "text-on-primary" : "text-text-muted hover:text-text-heading"
                 }`}
               >
-                {f}
-                <span className={`text-[12px] tabular-nums ${filter === f ? "text-on-primary/60" : "text-text-subtle"}`}>{count(f)}</span>
+                {filter === f && (
+                  <motion.span layoutId="work-filter" className="absolute inset-0 rounded-full bg-text-heading" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+                )}
+                <span className="relative">{f}</span>
+                <span className={`relative text-[12px] tabular-nums ${filter === f ? "text-on-primary/60" : "text-text-subtle"}`}>{count(f)}</span>
               </button>
             ))}
           </div>
         </div>
+      </Wrap>
 
-        <div className="mt-14 grid gap-12 md:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16 xl:gap-24">
-          {/* Project index */}
-          <ul className="border-t border-border">
-            {list.map((p, i) => {
-              const isActive = activeItem?.name === p.name;
-              const hiddenOnPhone = !showAll && i >= MOBILE_LIMIT;
-              return (
-                <li key={p.name} className={`border-b border-border ${hiddenOnPhone ? "hidden lg:block" : ""}`}>
-                  <button
-                    type="button"
-                    onClick={() => open(p)}
-                    onMouseEnter={() => setActive(p.name)}
-                    onFocus={() => setActive(p.name)}
-                    aria-label={`View details for ${p.name}, ${p.kind}`}
-                    className="group block w-full py-6 text-left lg:py-5"
-                  >
-                    {/* phones and tablets: the image sits in the row */}
-                    <div className="mb-5 overflow-hidden rounded-xl bg-surface lg:hidden">
-                      <img
-                        src={`/projects/mobile/${p.image.split("/").pop()}`}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        width="600"
-                        height="400"
-                        className="aspect-[3/2] w-full object-cover object-top"
-                      />
-                    </div>
-                    <div className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-baseline gap-x-4">
-                      <span className={`font-mono text-[12px] tabular-nums transition-colors ${isActive ? "lg:text-text-heading" : ""} text-text-subtle`}>
-                        {pad(work.indexOf(p) + 1)}
-                      </span>
-                      <div className="min-w-0">
-                        <h3
-                          className={`font-display text-[26px] font-medium leading-tight tracking-[-0.03em] transition-[color,transform] duration-300 md:text-[30px] xl:text-[34px] ${
-                            isActive ? "text-text-heading lg:translate-x-2" : "text-text-heading lg:text-text-subtle"
-                          }`}
-                        >
-                          {p.name}
-                        </h3>
-                        <p className="mt-1 truncate text-[15px] text-text-muted">{p.kind}</p>
-                      </div>
-                      <span className="flex items-center gap-3 text-[13px] text-text-subtle">
-                        <span className="hidden sm:inline">{p.industry}</span>
-                        <ArrowUpRight
-                          className={`h-5 w-5 transition-[transform,opacity,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${
-                            isActive ? "text-text-heading lg:opacity-100" : "lg:opacity-0"
-                          }`}
-                        />
-                      </span>
-                    </div>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* Desktop: sticky preview of the project under the cursor */}
-          <div className="hidden lg:block">
-            <div className="sticky top-[110px]">
-              <button
+      {/* 3D showcase: drag, swipe, use the arrows or press left/right */}
+      <div
+        className="relative mx-auto mt-14 w-full max-w-[1920px] md:mt-20"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Projects"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") move(1);
+          if (e.key === "ArrowLeft") move(-1);
+          if (e.key === "Enter") open(current);
+        }}
+      >
+        <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2F66F0]/15 blur-3xl" />
+        <motion.div
+          className="relative mx-auto aspect-[3/2] w-[82%] cursor-grab active:cursor-grabbing sm:w-[64%] lg:w-[52%] xl:w-[46%]"
+          style={{ perspective: 1600, transformStyle: "preserve-3d" }}
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.18}
+          onDragStart={() => {
+            dragged.current = true;
+          }}
+          onDragEnd={(_, info) => {
+            setTimeout(() => {
+              dragged.current = false;
+            }, 0);
+            if (info.offset.x < -60 || info.velocity.x < -400) move(1);
+            else if (info.offset.x > 60 || info.velocity.x > 400) move(-1);
+          }}
+        >
+          {list.map((p, i) => {
+            let offset = i - index;
+            // wrap around so the nearest copy is used
+            if (offset > list.length / 2) offset -= list.length;
+            if (offset < -list.length / 2) offset += list.length;
+            const pos = coverflow(offset, narrow);
+            const isCurrent = offset === 0;
+            return (
+              <motion.button
+                key={p.name}
                 type="button"
-                onClick={() => activeItem && open(activeItem)}
-                aria-label={activeItem ? `View details for ${activeItem.name}` : undefined}
-                className="group relative block aspect-[3/2] w-full overflow-hidden rounded-xl bg-surface"
+                aria-label={isCurrent ? `Open ${p.name} details` : `Show ${p.name}`}
+                tabIndex={isCurrent ? 0 : -1}
+                onClick={() => {
+                  if (dragged.current) return;
+                  if (isCurrent) open(p);
+                  else go(i);
+                }}
+                className="group absolute inset-0 overflow-hidden rounded-2xl bg-surface shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]"
+                initial={false}
+                animate={{ x: pos.x, rotateY: pos.rotateY, scale: pos.scale, z: pos.z, opacity: pos.opacity }}
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 22 }}
+                style={{ zIndex: pos.zIndex, pointerEvents: Math.abs(offset) > 2 ? "none" : "auto" }}
               >
-                {work.map((p) => (
-                  <img
-                    key={p.name}
-                    src={p.image}
-                    alt=""
-                    decoding="async"
-                    width="1024"
-                    height="683"
-                    className={`absolute inset-0 h-full w-full object-cover object-top transition-[opacity,transform] duration-500 ease-out ${
-                      activeItem?.name === p.name ? "scale-100 opacity-100" : "scale-[1.03] opacity-0"
-                    }`}
-                  />
-                ))}
-                <span className="pointer-events-none absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-[6px] bg-bg/85 px-3 py-2 text-[13px] text-text-heading opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                  View project <ArrowUpRight className="h-3.5 w-3.5" />
+                <img
+                  src={p.image}
+                  srcSet={`/projects/mobile/${p.image.split("/").pop()} 600w, ${p.image} 1024w`}
+                  sizes="(min-width: 1024px) 50vw, 82vw"
+                  alt={`${p.name}, ${p.kind}`}
+                  width="1024"
+                  height="683"
+                  draggable={false}
+                  loading={Math.abs(offset) <= 1 ? "eager" : "lazy"}
+                  className="pointer-events-none h-full w-full select-none object-cover object-top"
+                />
+                {/* side cards are dimmed; the centre card invites a click */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-0 bg-bg transition-opacity duration-500 ${isCurrent ? "opacity-0" : "opacity-40"}`}
+                />
+                {isCurrent && (
+                  <span className="pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-bg/85 px-4 py-2 text-[13px] text-text-heading opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                    View case <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                )}
+              </motion.button>
+            );
+          })}
+        </motion.div>
+      </div>
+
+      {/* Details of the centred project */}
+      <Wrap>
+        <div className="mx-auto mt-12 grid max-w-[1100px] gap-8 md:mt-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.name}
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.35, ease: EASE }}
+            >
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-text-subtle">
+                <span className="font-mono tabular-nums text-text-heading">
+                  {pad(index + 1)} <span className="text-text-subtle">/ {pad(list.length)}</span>
                 </span>
-              </button>
-              {activeItem && (
-                <div className="mt-5 flex items-start justify-between gap-6">
-                  <p className="max-w-[460px] text-[15px] leading-relaxed text-text-muted" aria-live="polite">
-                    {projects.find((x) => x.name === activeItem.name)?.desc.split(". ")[0].replace(/\.$/, "")}.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => open(activeItem)}
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm text-text-heading underline-offset-4 hover:underline"
-                  >
-                    Case details <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
+                <span aria-hidden="true">·</span>
+                <span>{current.industry}</span>
+              </p>
+              <h3 className="mt-4 font-display text-[clamp(36px,4.4vw,60px)] font-medium leading-[1] tracking-[-0.03em] text-text-heading">{current.name}</h3>
+              <p className="mt-3 text-[17px] text-text-muted">{current.kind}</p>
+              {firstSentence && <p className="mt-5 max-w-[620px] text-[16px] leading-relaxed text-text">{firstSentence}.</p>}
+              {result && (
+                <p className="mt-5 inline-flex items-center gap-2 text-[15px] text-text-heading">
+                  <Check className="h-4 w-4" strokeWidth={2.2} /> {result}
+                </p>
               )}
-            </div>
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => move(-1)} aria-label="Previous project" className={arrowBtn}>
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={() => move(1)} aria-label="Next project" className={arrowBtn}>
+              <ArrowRight className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={() => open(current)} className={`${btnPrimary} ml-2 whitespace-nowrap`}>
+              View case <ArrowUpRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        {!showAll && list.length > MOBILE_LIMIT && (
-          <div className="mt-12 flex justify-center lg:hidden">
+        {/* progress: one segment per project */}
+        <div className="mx-auto mt-10 flex max-w-[1100px] gap-1.5" aria-hidden="true">
+          {list.map((p, i) => (
             <button
+              key={p.name}
               type="button"
-              onClick={() => {
-                setShowAll(true);
-                trackGAEvent("portfolio_click", { button_text: "Show all projects" });
-              }}
-              className={btnSecondary}
+              tabIndex={-1}
+              onClick={() => go(i)}
+              className="group relative h-6 flex-1"
             >
-              Show all {list.length} projects
+              <span className={`absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-colors duration-300 ${i === index ? "bg-text-heading" : "bg-border-strong group-hover:bg-text-subtle"}`} />
             </button>
-          </div>
-        )}
+          ))}
+        </div>
+        <p className="mx-auto mt-3 max-w-[1100px] text-[13px] text-text-subtle">Drag, swipe or use the arrow keys to browse. Click the centre project for the full case.</p>
       </Wrap>
 
       <ProjectDialog
