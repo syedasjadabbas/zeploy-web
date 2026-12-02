@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { openZee } from "@/components/zeploy/Zee";
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Mail, MessageCircle, Plus, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, Mail, MessageCircle, Plus, Search, Sparkles, X } from "lucide-react";
 import { PageBlock, PageShell } from "@/components/zeploy/Page";
 import { EMAIL, WHATSAPP, reveal } from "@/components/zeploy/Home";
 import { trackGAEvent } from "@/lib/analytics";
@@ -135,66 +135,85 @@ const zeeSuggestions = ["How much would an app cost?", "Can you build a booking 
 
 function AskZee() {
   const [question, setQuestion] = useState("");
-  const ask = (q: string) => {
+  const canAsk = question.trim().length > 0;
+  const ask = (q: string, source: string) => {
     const text = q.trim();
-    trackGAEvent("zee_open", { button_text: text ? "FAQ ask Zee question" : "FAQ ask Zee", page: "/faq" });
+    trackGAEvent("zee_open", { button_text: source, page: "/faq" });
     openZee(text || undefined);
     setQuestion("");
   };
 
   return (
-    <div className="border-b border-border pb-10">
-      <div className="relative flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_8px_24px_-8px_rgba(47,102,240,0.6)]">
-          <img src="/zee-icon.webp" alt="" width="28" height="28" className="h-7 w-7 object-contain" />
-        </span>
-        <div>
-          <p className="flex items-center gap-2 font-display text-[22px] font-medium tracking-[-0.02em] text-text-heading md:text-[24px]">
-            Ask Zee <Sparkles className="h-4 w-4 text-[#8FB3FF]" />
-          </p>
-          <p className="mt-1 text-[15px] leading-relaxed text-text-muted">
-            Our AI assistant. Ask anything about working with us, in your own words, and get an answer straight away.
-          </p>
+    <section aria-labelledby="ask-zee-title" className="grid gap-8 border-b border-border pb-12 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] xl:gap-12">
+      <div>
+        <div className="flex items-center gap-3">
+          <img src="/zee-bot-128.webp" alt="" width="48" height="48" className="h-12 w-12 rounded-full object-cover ring-1 ring-border-strong" />
+          <h2 id="ask-zee-title" className="font-display text-[26px] font-medium tracking-[-0.02em] text-text-heading">
+            Ask Zee
+          </h2>
         </div>
-      </div>
-
-      <form
-        className="relative mt-6 flex flex-col gap-2 sm:flex-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          ask(question);
-        }}
-      >
-        <label className="sr-only" htmlFor="ask-zee">Your question for Zee</label>
-        <input
-          id="ask-zee"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="e.g. Can you build an app for my restaurant?"
-          className="min-h-[52px] w-full rounded-full border border-border-strong bg-transparent px-5 text-[15px] text-text-heading placeholder:text-text-subtle/80 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none"
+        <p className="mt-4 max-w-[360px] text-[15px] leading-relaxed text-text-muted">
+          Not in the list below? Zee, our AI assistant, answers questions about working with us in plain words, straight away.
+        </p>
+        <img
+          src="/zee-bot-full.webp"
+          alt="Zee, the Zeploy AI assistant, a friendly robot waving hello"
+          width="400"
+          height="680"
+          loading="lazy"
+          className="mx-auto mt-6 block w-[170px] select-none drop-shadow-[0_30px_40px_rgba(47,102,240,0.25)] sm:w-[220px] xl:mx-0 xl:w-[260px]"
+          draggable={false}
         />
-        <button
-          type="submit"
-          className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-[15px] font-medium text-on-primary transition-colors hover:bg-primary-hover"
-        >
-          Ask Zee <ArrowRight className="h-4 w-4" />
-        </button>
-      </form>
-
-      <div className="relative mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <span className="text-[13px] text-text-subtle">Try:</span>
-        {zeeSuggestions.map((q) => (
-          <button
-            key={q}
-            type="button"
-            onClick={() => ask(q)}
-            className="text-[14px] text-text-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-text-heading hover:decoration-text-heading"
-          >
-            {q}
-          </button>
-        ))}
       </div>
-    </div>
+
+      <div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (canAsk) ask(question, "FAQ ask Zee question");
+          }}
+          className="flex items-center gap-2 rounded-full border border-border-strong py-1.5 pl-5 pr-1.5 transition-colors focus-within:border-text-heading hover:border-text-subtle"
+        >
+          <label className="sr-only" htmlFor="ask-zee">Your question for Zee</label>
+          <input
+            id="ask-zee"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Type your question, e.g. Can you build an app for my restaurant?"
+            autoComplete="off"
+            className="min-h-[44px] w-full min-w-0 bg-transparent text-[15px] text-text-heading placeholder:text-text-subtle/80 focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={!canAsk}
+            aria-label="Ask Zee"
+            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-medium transition-colors ${
+              canAsk ? "bg-primary text-on-primary hover:bg-primary-hover" : "cursor-not-allowed bg-surface-hover text-text-subtle"
+            }`}
+          >
+            <span className="hidden sm:inline">Ask</span>
+            <ArrowUp className="h-4 w-4" />
+          </button>
+        </form>
+
+        <p className="mt-6 text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">Or tap a question</p>
+        <ul className="mt-2 border-t border-border">
+          {zeeSuggestions.map((q) => (
+            <li key={q}>
+              <button
+                type="button"
+                onClick={() => ask(q, `FAQ Zee suggestion: ${q}`)}
+                className="group flex w-full items-center justify-between gap-4 border-b border-border py-3.5 text-left"
+              >
+                <span className="text-[15px] text-text-muted transition-colors group-hover:text-text-heading">{q}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-text-subtle transition-[color,transform] group-hover:translate-x-1 group-hover:text-text-heading" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-[13px] text-text-subtle">Zee opens in a chat window. For a quote, talk to the team.</p>
+      </div>
+    </section>
   );
 }
 

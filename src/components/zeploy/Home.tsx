@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   animate,
   motion,
@@ -13,6 +13,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, CircleHelp, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Mail, MessageCircle, Rocket, ShieldCheck, ShoppingBag, Smartphone, Store, Truck, User, UtensilsCrossed, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
+import ZeeHero from "./ZeeHero";
 import { services as serviceData } from "@/data/services";
 import { industries as industryData } from "@/data/industries";
 import { trackGAEvent } from "../../lib/analytics";
@@ -21,7 +22,6 @@ import imgAsad from "@/assets/images/asad.webp";
 import imgAhsan from "@/assets/images/ahsan.webp";
 import imgHassan from "@/assets/images/hassan.webp";
 
-const HeroScene = lazy(() => import("./HeroScene"));
 
 export const EMAIL = "zeploytech@gmail.com";
 export const WHATSAPP = "https://wa.me/923033236878";
@@ -107,12 +107,6 @@ function HoverTilt({ children, className = "" }: { children: React.ReactNode; cl
       {children}
     </motion.div>
   );
-}
-
-function ClientOnly({ children }: { children: React.ReactNode }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  return mounted ? <>{children}</> : null;
 }
 
 function Section({ id, children, className = "" }: { id: string; children: React.ReactNode; className?: string }) {
@@ -206,12 +200,8 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="fade-in relative mx-auto aspect-square w-full max-w-[440px] lg:mr-0 lg:max-w-[720px]" style={{ animationDelay: "0.4s" }}>
-          <ClientOnly>
-            <Suspense fallback={null}>
-              <HeroScene />
-            </Suspense>
-          </ClientOnly>
+        <div className="fade-in relative w-full pt-6 lg:pt-0" style={{ animationDelay: "0.4s" }}>
+          <ZeeHero />
         </div>
       </Wrap>
 

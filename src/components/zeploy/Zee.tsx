@@ -197,19 +197,16 @@ function FormattedContent({ text }: { text: string }) {
 }
 
 function ZeeAvatar({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
+  const cls = size === "lg" ? "h-16 w-16 shadow-[0_12px_40px_-8px_rgba(47,102,240,0.7)]" : size === "md" ? "h-10 w-10" : "h-7 w-7";
   return (
-  <span
-    className={`flex shrink-0 items-center justify-center rounded-full bg-white ${
-      size === "lg" ? "h-14 w-14 shadow-[0_12px_40px_-8px_rgba(47,102,240,0.7)]" : size === "md" ? "h-10 w-10" : "h-7 w-7"
-    }`}
-  >
     <img
-      src="/zee-icon.webp"
+      src={size === "lg" ? "/zee-bot.webp" : "/zee-bot-128.webp"}
       alt=""
-      className={`select-none object-contain pointer-events-none ${size === "lg" ? "h-8 w-8" : size === "md" ? "h-6 w-6" : "h-4 w-4"}`}
+      width={size === "lg" ? 64 : size === "md" ? 40 : 28}
+      height={size === "lg" ? 64 : size === "md" ? 40 : 28}
       draggable={false}
+      className={`shrink-0 select-none rounded-full object-cover pointer-events-none ring-1 ring-border-strong ${cls}`}
     />
-  </span>
   );
 }
 
@@ -470,10 +467,10 @@ export default function Zee() {
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.94 }}
             aria-label="Open Zee AI Assistant"
-            className="group fixed bottom-4 right-4 z-[60] flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-white shadow-[0_12px_32px_-8px_rgba(47,102,240,0.65)] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg sm:bottom-5 sm:right-5"
+            className="group fixed bottom-4 right-4 z-[60] flex h-14 w-14 cursor-pointer items-center justify-center rounded-full shadow-[0_12px_32px_-8px_rgba(47,102,240,0.75)] ring-2 ring-[#2F66F0]/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg sm:bottom-5 sm:right-5 sm:h-16 sm:w-16"
           >
             <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#2F66F0]/30 animate-ping [animation-duration:2.6s] motion-reduce:animate-none" />
-            <img src="/zee-icon.webp" alt="" className="relative h-8 w-8 select-none object-contain pointer-events-none" draggable={false} />
+            <img src="/zee-bot-128.webp" alt="" width="64" height="64" className="relative h-full w-full select-none rounded-full object-cover pointer-events-none" draggable={false} />
             <span className="pointer-events-none absolute right-[calc(100%+12px)] hidden whitespace-nowrap rounded-full border border-border-strong bg-bg px-3 py-1.5 text-[13px] text-text-heading opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 sm:block">
               Ask Zee
             </span>
