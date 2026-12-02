@@ -11,11 +11,10 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, CircleHelp, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Mail, MessageCircle, Rocket, ShieldCheck, ShoppingBag, Smartphone, Store, Truck, User, UtensilsCrossed, X } from "lucide-react";
+import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, ChevronDown, CircleHelp, Clock, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Mail, MessageCircle, Rocket, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Store, Truck, User, UtensilsCrossed, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import ZeeHero from "./ZeeHero";
-import { services as serviceData } from "@/data/services";
 import { industries as industryData } from "@/data/industries";
 import { trackGAEvent } from "../../lib/analytics";
 import imgAsjad from "@/assets/images/asjad.webp";
@@ -459,7 +458,7 @@ const GROUP: Record<string, Exclude<Filter, "All">> = {
 /** Where a card sits in the 3D showcase, given its distance from the centre. */
 function coverflow(offset: number, narrow: boolean) {
   const abs = Math.abs(offset);
-  const spread = narrow ? 62 : 46; // % of the stage width between neighbours
+  const spread = narrow ? 66 : 52; // % of the stage width between neighbours
   return {
     x: `${offset * spread}%`,
     rotateY: Math.max(-48, Math.min(48, -offset * 38)),
@@ -519,12 +518,12 @@ export function Work() {
     "flex h-12 w-12 items-center justify-center rounded-full border border-border-strong text-text-heading transition-[background-color,transform] duration-200 hover:bg-surface active:scale-95";
 
   return (
-    <section id="work" className="relative scroll-mt-[76px] overflow-hidden border-t border-border py-24 md:py-32">
+    <section id="work" className="relative flex scroll-mt-[76px] flex-col justify-center overflow-hidden border-t border-border py-8 md:py-10 lg:min-h-[calc(100svh-76px)]">
       <Wrap>
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Eyebrow>Selected work</Eyebrow>
-            <RevealTitle text="Products we have *shipped.*" className={`mt-6 ${titleCls}`} />
+            <RevealTitle text="Products we have *shipped.*" className="mt-4 font-display text-[clamp(34px,3.6vw,56px)] font-medium leading-[1] tracking-[-0.03em] text-text-heading" />
           </div>
           <div role="group" aria-label="Filter projects" className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0 lg:justify-end">
             {FILTERS.map((f) => (
@@ -550,7 +549,7 @@ export function Work() {
 
       {/* 3D showcase: drag, swipe, use the arrows or press left/right */}
       <div
-        className="relative mx-auto mt-14 w-full max-w-[1920px] md:mt-20"
+        className="relative mx-auto mt-6 w-full max-w-[1920px] md:mt-8"
         role="region"
         aria-roledescription="carousel"
         aria-label="Projects"
@@ -563,7 +562,7 @@ export function Work() {
       >
         <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2F66F0]/15 blur-3xl" />
         <motion.div
-          className="relative mx-auto aspect-[3/2] w-[82%] cursor-grab active:cursor-grabbing sm:w-[64%] lg:w-[52%] xl:w-[46%]"
+          className="relative mx-auto aspect-[3/2] w-[min(86%,calc(max(180px,100svh_-_420px)*1.5))] cursor-grab active:cursor-grabbing sm:w-[min(70%,calc(max(180px,100svh_-_420px)*1.5))] lg:w-[min(62%,calc(max(180px,100svh_-_420px)*1.5))] xl:w-[min(58%,calc(max(180px,100svh_-_420px)*1.5))]"
           style={{ perspective: 1600, transformStyle: "preserve-3d" }}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
@@ -630,63 +629,63 @@ export function Work() {
         </motion.div>
       </div>
 
-      {/* Details of the centred project */}
+      {/* Details of the centred project: one compact row so the images can be large */}
       <Wrap>
-        <div className="mx-auto mt-12 grid max-w-[1100px] gap-8 md:mt-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+        <div className="mx-auto mt-5 grid max-w-[1400px] gap-4 md:mt-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={current.name}
-              initial={reduce ? false : { opacity: 0, y: 14 }}
+              initial={reduce ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35, ease: EASE }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              className="grid gap-x-10 gap-y-2 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center"
             >
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-text-subtle">
-                <span className="font-mono tabular-nums text-text-heading">
-                  {pad(index + 1)} <span className="text-text-subtle">/ {pad(list.length)}</span>
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{current.industry}</span>
-              </p>
-              <h3 className="mt-4 font-display text-[clamp(36px,4.4vw,60px)] font-medium leading-[1] tracking-[-0.03em] text-text-heading">{current.name}</h3>
-              <p className="mt-3 text-[17px] text-text-muted">{current.kind}</p>
-              {firstSentence && <p className="mt-5 max-w-[620px] text-[16px] leading-relaxed text-text">{firstSentence}.</p>}
-              {result && (
-                <p className="mt-5 inline-flex items-center gap-2 text-[15px] text-text-heading">
-                  <Check className="h-4 w-4" strokeWidth={2.2} /> {result}
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-x-2.5 text-[12px] text-text-subtle">
+                  <span className="font-mono tabular-nums text-text-heading">
+                    {pad(index + 1)} <span className="text-text-subtle">/ {pad(list.length)}</span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{current.industry}</span>
                 </p>
-              )}
+                <h3 className="mt-1 whitespace-nowrap font-display text-[clamp(28px,2.6vw,40px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading">
+                  {current.name}
+                </h3>
+              </div>
+              <div className="min-w-0 lg:border-l lg:border-border lg:pl-10">
+                <p className="text-[14px] font-medium text-text-heading">{current.kind}</p>
+                {firstSentence && <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-text-muted">{firstSentence}.</p>}
+              </div>
             </motion.div>
           </AnimatePresence>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button type="button" onClick={() => move(-1)} aria-label="Previous project" className={arrowBtn}>
               <ArrowLeft className="h-5 w-5" />
             </button>
             <button type="button" onClick={() => move(1)} aria-label="Next project" className={arrowBtn}>
               <ArrowRight className="h-5 w-5" />
             </button>
-            <button type="button" onClick={() => open(current)} className={`${btnPrimary} ml-2 whitespace-nowrap`}>
+            <button type="button" onClick={() => open(current)} className={`${btnPrimary} ml-1 whitespace-nowrap`}>
               View case <ArrowUpRight className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* progress: one segment per project */}
-        <div className="mx-auto mt-10 flex max-w-[1100px] gap-1.5" aria-hidden="true">
-          {list.map((p, i) => (
-            <button
-              key={p.name}
-              type="button"
-              tabIndex={-1}
-              onClick={() => go(i)}
-              className="group relative h-6 flex-1"
-            >
-              <span className={`absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-colors duration-300 ${i === index ? "bg-text-heading" : "bg-border-strong group-hover:bg-text-subtle"}`} />
-            </button>
-          ))}
+        {/* progress: one segment per project, with a short hint */}
+        <div className="mx-auto mt-4 flex max-w-[1400px] items-center gap-6">
+          <div className="flex flex-1 gap-1.5" aria-hidden="true">
+            {list.map((p, i) => (
+              <button key={p.name} type="button" tabIndex={-1} onClick={() => go(i)} className="group relative h-6 flex-1">
+                <span
+                  className={`absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full transition-colors duration-300 ${i === index ? "bg-text-heading" : "bg-border-strong group-hover:bg-text-subtle"}`}
+                />
+              </button>
+            ))}
+          </div>
+          <p className="hidden shrink-0 text-[12px] text-text-subtle md:block">Drag, swipe or use arrow keys</p>
         </div>
-        <p className="mx-auto mt-3 max-w-[1100px] text-[13px] text-text-subtle">Drag, swipe or use the arrow keys to browse. Click the centre project for the full case.</p>
       </Wrap>
 
       <ProjectDialog
@@ -1224,60 +1223,79 @@ export function MorePages() {
 }
 
 /* ---------- CONTACT ---------- */
-const field =
-  "w-full rounded-xl border border-border-strong bg-bg px-4 py-3.5 text-[16px] text-text-heading placeholder:text-text-subtle/70 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none focus:ring-0";
+const topics = ["General inquiry", "Website or web app", "Mobile app", "SaaS product", "AI & automation", "Hosting & cloud", "First version (MVP)"];
+const budgets = ["Not sure yet", "Under $5k", "$5k to $15k", "$15k to $50k", "$50k+"];
+const dialCodes = [
+  ["+92", "PK"],
+  ["+1", "US"],
+  ["+44", "UK"],
+  ["+971", "AE"],
+  ["+966", "SA"],
+  ["+61", "AU"],
+  ["+49", "DE"],
+] as const;
 
-const projectTypes = ["Website or web app", "Mobile app", "SaaS product", "AI & automation", "Hosting & cloud", "First version (MVP)", "Not sure yet"];
-const budgets = ["Under $5k", "$5k to $15k", "$15k to $50k", "$50k+", "Not sure yet"];
+const contactField =
+  "h-12 w-full rounded-lg border border-border bg-surface/70 px-4 text-[15px] text-text-heading placeholder:text-text-subtle/70 transition-colors hover:border-border-strong focus:border-text-subtle focus:bg-surface focus:outline-none focus:ring-0";
+const contactLabel = "mb-2 block text-[13px] font-medium text-text-muted";
 
-const nextSteps = [
-  { title: "We read your message", text: "Someone from the team reads it and replies to you personally." },
-  { title: "A free consultation", text: "A short call to understand your business and what you need." },
-  { title: "A clear plan", text: "Scope, timeline and quote, so you can decide with confidence." },
+function SelectField({ id, value, onChange, children, className = "" }: { id: string; value: string; onChange: (v: string) => void; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`relative ${className}`}>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${contactField} cursor-pointer appearance-none pr-10`}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-subtle" />
+    </div>
+  );
+}
+
+const contactLinks = [
+  { label: EMAIL, href: `mailto:${EMAIL}`, Icon: Mail, event: "email_click" },
+  { label: "WhatsApp us", href: WHATSAPP, Icon: MessageCircle, event: "whatsapp_click" },
+  { label: "zeploy-tech", href: "https://www.linkedin.com/company/zeploy-tech/", Icon: Linkedin, event: "linkedin_click" },
+  { label: "@zeploy.tech", href: "https://www.instagram.com/zeploy.tech/", Icon: Instagram, event: "instagram_click" },
 ];
 
-const formSection = "flex items-center gap-2.5 text-[15px] font-medium text-text-heading";
-const fieldIcon = "pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-text-subtle";
-const iconField = `${field} pl-12`;
-const typeIcons: Record<string, typeof AppWindow> = {
-  "Website or web app": AppWindow,
-  "Mobile app": Smartphone,
-  "SaaS product": Layers,
-  "AI & automation": BrainCircuit,
-  "Hosting & cloud": Cloud,
-  "First version (MVP)": Rocket,
-  "Not sure yet": CircleHelp,
-};
+// Small glass notes floating around Zee; each repeats something stated elsewhere on the site.
+const contactChips = [
+  { Icon: Clock, title: "Replies in under 2 hours", pos: "left-0 top-[8%]", delay: 0 },
+  { Icon: Sparkles, title: "Free first consultation", pos: "right-0 top-[40%]", delay: 1.2 },
+  { Icon: Rocket, title: "50+ products shipped", pos: "left-0 bottom-[10%]", delay: 2.4 },
+];
 
-export function Contact({ projectType = "", title = "Have a project *in mind?*" }: { projectType?: string; title?: string }) {
+export function Contact({ projectType = "", title = "Let's talk about *your next product.*" }: { projectType?: string; title?: string }) {
+  const reduce = useReducedMotion();
+  const topicChoices = projectType && !topics.includes(projectType) ? [projectType, ...topics] : topics;
+  const empty = { firstName: "", lastName: "", email: "", dial: "+92", phone: "", type: projectType || "General inquiry", budget: "Not sure yet", message: "", consent: false };
+  const [form, setForm] = useState(empty);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const empty = { name: "", email: "", company: "", budget: "", type: projectType, message: "" };
-  const [formData, setFormData] = useState(empty);
   const [sentTo, setSentTo] = useState({ name: "", email: "" });
-  const set = (k: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const value = e.target.value;
-    setFormData((f) => ({ ...f, [k]: value }));
-  };
-  const toggle = (k: "type" | "budget", v: string) => setFormData((f) => ({ ...f, [k]: f[k] === v ? "" : v }));
-  // A detail page can pass its own project type; show it as an extra choice.
-  const typeChoices = projectType && !projectTypes.includes(projectType) ? [projectType, ...projectTypes] : projectTypes;
-  const steps = [formData.name, formData.email, formData.type, formData.budget, formData.message];
-  const filled = steps.filter(Boolean).length;
+  const set = <K extends keyof typeof empty>(k: K, v: (typeof empty)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
+    const name = `${form.firstName} ${form.lastName}`.trim();
     try {
       const response = await fetch("https://formspree.io/f/mykavaol", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name,
+          email: form.email,
+          phone: form.phone ? `${form.dial} ${form.phone}` : "",
+          type: form.type,
+          budget: form.budget,
+          message: form.message,
+          consent: form.consent ? "yes" : "no",
+        }),
       });
       if (response.ok) {
         setStatus("success");
-        setSentTo({ name: formData.name, email: formData.email });
-        trackGAEvent("form_submit", { button_text: "Send enquiry", budget: formData.budget, project_type: formData.type, page: window.location.pathname });
-        setFormData(empty);
+        setSentTo({ name: form.firstName, email: form.email });
+        trackGAEvent("form_submit", { button_text: "Send message", budget: form.budget, project_type: form.type, page: window.location.pathname });
+        setForm(empty);
       } else {
         setStatus("error");
       }
@@ -1287,228 +1305,195 @@ export function Contact({ projectType = "", title = "Have a project *in mind?*" 
   };
 
   return (
-    <Section id="contact" className="md:py-40">
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
-        {/* Left: invitation, what happens next, direct contact */}
-        <div>
-          <Eyebrow>Contact</Eyebrow>
-          <RevealTitle text={title} className="mt-6 font-display text-[clamp(40px,6vw,84px)] font-medium leading-[0.98] tracking-[-0.03em] text-text-heading" />
-          <motion.p {...reveal} className="mt-7 max-w-[440px] text-lg leading-relaxed text-text-muted">
-            Tell us what you are building. You do not need a technical brief, just a few lines in your own words.
-          </motion.p>
+    <Section id="contact" className="md:py-32">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+        {/* Left: invitation panel with Zee */}
+        <motion.div
+          {...reveal}
+          className="relative flex flex-col overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-[#152a55] via-surface to-bg p-7 sm:p-9 lg:min-h-[680px] xl:p-11"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(var(--color-border)_1px,transparent_1px),linear-gradient(90deg,var(--color-border)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_70%_70%,black,transparent_70%)]"
+          />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-[-10%] h-[70%] w-[80%] rounded-full bg-[#2F66F0]/25 blur-3xl" />
 
-          <motion.div {...reveal} className="mt-12">
-            <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">What happens next</p>
-            <ol className="mt-5 space-y-5">
-              {nextSteps.map((s, i) => (
-                <li key={s.title} className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-strong font-mono text-[12px] text-text-heading">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <p className="text-[16px] font-medium text-text-heading">{s.title}</p>
-                    <p className="mt-0.5 text-[15px] leading-relaxed text-text-muted">{s.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </motion.div>
+          <div className="relative">
+            <RevealTitle text={title} className="font-display text-[clamp(32px,3.4vw,52px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading" />
+            <p className="mt-5 max-w-[400px] text-[15px] leading-relaxed text-text-muted">
+              Whether you have a clear brief or just an idea, tell us about it. A real person from the team will reply and set up a free consultation.
+            </p>
+          </div>
 
-          <motion.div {...reveal} className="mt-12 border-t border-border">
-            <a
-              href={`mailto:${EMAIL}`}
-              onClick={() => {
-                trackGAEvent("email_click", { button_text: "Contact email" });
-                trackGAEvent("contact_click", { button_text: "Contact email" });
-              }}
-              className="group flex items-center gap-4 border-b border-border py-5"
-            >
-              <Mail className="h-5 w-5 shrink-0 text-text-subtle transition-colors group-hover:text-text-heading" strokeWidth={1.6} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] text-text-subtle">Email us</span>
-                <span className="block truncate text-[15px] font-medium text-text-heading">{EMAIL}</span>
-              </span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text-heading" />
-            </a>
-            <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                trackGAEvent("whatsapp_click", { button_text: "Contact WhatsApp" });
-                trackGAEvent("book_call_click", { button_text: "Contact WhatsApp" });
-              }}
-              className="group flex items-center gap-4 border-b border-border py-5"
-            >
-              <MessageCircle className="h-5 w-5 shrink-0 text-text-subtle transition-colors group-hover:text-text-heading" strokeWidth={1.6} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] text-text-subtle">Prefer to chat?</span>
-                <span className="block text-[15px] font-medium text-text-heading">Message on WhatsApp</span>
-              </span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text-heading" />
-            </a>
-          </motion.div>
-        </div>
+          {/* Zee with floating notes */}
+          <div className="relative mx-auto mt-8 w-full max-w-[460px] flex-1 lg:mt-4">
+            <img
+              src="/zee-bot-full.webp"
+              alt="Zee, the Zeploy assistant, waving hello"
+              width="400"
+              height="680"
+              loading="lazy"
+              draggable={false}
+              className="mx-auto block w-[58%] select-none drop-shadow-[0_30px_40px_rgba(47,102,240,0.35)] sm:w-[52%]"
+            />
+            {contactChips.map(({ Icon, title: t, pos, delay }) => (
+              <motion.div
+                key={t}
+                aria-hidden="true"
+                className={`absolute ${pos} hidden items-center gap-2.5 rounded-xl sm:flex border border-white/10 bg-white/[0.06] px-3.5 py-2.5 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.7)] backdrop-blur-md`}
+                {...(reduce ? {} : { animate: { y: [0, -8, 0] }, transition: { duration: 5, repeat: Infinity, ease: "easeInOut", delay } })}
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2F66F0]/25 text-[#BBD0FF]">
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
+                <span className="whitespace-nowrap text-[12.5px] font-medium text-text-heading">{t}</span>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Direct contact */}
+          <ul className="relative mt-8 flex flex-wrap gap-2.5">
+            {contactLinks.map(({ label, href, Icon, event }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  onClick={() => trackGAEvent(event, { button_text: `Contact ${label}` })}
+                  className="inline-flex h-11 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.05] px-4 text-[14px] text-text transition-colors hover:border-white/25 hover:bg-white/[0.09] hover:text-text-heading"
+                >
+                  <Icon className="h-4 w-4 text-text-muted" />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </motion.div>
 
         {/* Right: the form */}
-        <motion.div {...reveal} className="lg:border-l lg:border-border lg:pl-12 xl:pl-20">
+        <motion.div {...reveal} className="flex flex-col justify-center">
           {status === "success" ? (
-            <div role="status" aria-live="polite" className="flex min-h-[520px] flex-col items-start justify-center">
+            <div role="status" aria-live="polite" className="flex flex-col items-start py-10">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-text-heading text-on-primary">
                 <Check className="h-6 w-6" strokeWidth={2.5} />
               </span>
               <p className="mt-8 font-display text-[36px] font-medium leading-tight tracking-[-0.03em] text-text-heading md:text-[44px]">
-                Thank you{sentTo.name ? `, ${sentTo.name.split(" ")[0]}` : ""}.
+                Thank you{sentTo.name ? `, ${sentTo.name}` : ""}.
               </p>
-              <p className="mt-4 max-w-[420px] text-[16px] leading-relaxed text-text-muted">
-                Your enquiry has been sent. We will reply to <span className="text-text-heading">{sentTo.email}</span> to arrange a free consultation.
+              <p className="mt-4 max-w-[440px] text-[16px] leading-relaxed text-text-muted">
+                Your message has been sent. We will reply to <span className="text-text-heading">{sentTo.email}</span> to arrange a free consultation.
               </p>
               <button type="button" onClick={() => setStatus("idle")} className={`${btnSecondary} mt-10`}>
-                Send another enquiry
+                Send another message
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="grid gap-10">
-              {/* Header with progress */}
+            <form onSubmit={handleSubmit} className="grid gap-5">
               <div>
-                <div className="flex items-end justify-between gap-6">
-                  <div>
-                    <p className="font-display text-[28px] font-medium tracking-[-0.02em] text-text-heading">Start a project</p>
-                    <p className="mt-1 text-[14px] text-text-subtle">Takes about two minutes.</p>
-                  </div>
-                  <p className="shrink-0 font-mono text-[12px] tabular-nums text-text-subtle" aria-live="polite">
-                    {filled}/{steps.length} answered
-                  </p>
-                </div>
-                <div className="mt-5 h-1 overflow-hidden rounded-full bg-border">
-                  <div className="h-full rounded-full bg-text-heading transition-[width] duration-500 ease-out" style={{ width: `${(filled / steps.length) * 100}%` }} />
+                <span className={contactLabel}>Full name</span>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label>
+                    <span className="sr-only">First name</span>
+                    <input required value={form.firstName} onChange={(e) => set("firstName", e.target.value)} autoComplete="given-name" placeholder="First name" className={contactField} />
+                  </label>
+                  <label>
+                    <span className="sr-only">Last name</span>
+                    <input value={form.lastName} onChange={(e) => set("lastName", e.target.value)} autoComplete="family-name" placeholder="Last name" className={contactField} />
+                  </label>
                 </div>
               </div>
 
-              {/* 01 About you */}
-              <fieldset className="grid gap-5">
-                <legend className={formSection}>
-                  <span className="font-mono text-text-subtle">01</span> About you
-                </legend>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="sr-only">Your name (required)</span>
-                    <span className="relative block">
-                      <User className={fieldIcon} />
-                      <input required value={formData.name} onChange={set("name")} type="text" autoComplete="name" placeholder="Your name *" className={iconField} />
-                    </span>
-                  </label>
-                  <label className="block">
-                    <span className="sr-only">Email (required)</span>
-                    <span className="relative block">
-                      <Mail className={fieldIcon} />
-                      <input required value={formData.email} onChange={set("email")} type="email" autoComplete="email" placeholder="Email *" className={iconField} />
-                    </span>
-                  </label>
-                </div>
-                <label className="block">
-                  <span className="sr-only">Company (optional)</span>
-                  <span className="relative block">
-                    <Building2 className={fieldIcon} />
-                    <input value={formData.company} onChange={set("company")} type="text" autoComplete="organization" placeholder="Company (optional)" className={iconField} />
-                  </span>
+              <label className="block">
+                <span className={contactLabel}>Email address</span>
+                <input required type="email" value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" placeholder="you@company.com" className={contactField} />
+              </label>
+
+              <div>
+                <label htmlFor="contact-phone" className={contactLabel}>
+                  Phone number <span className="font-normal text-text-subtle">(optional)</span>
                 </label>
-              </fieldset>
-
-              {/* 02 What you need */}
-              <fieldset>
-                <legend className={formSection}>
-                  <span className="font-mono text-text-subtle">02</span> What do you need?
-                </legend>
-                <div className="mt-3 grid sm:grid-cols-2 sm:gap-x-8">
-                  {typeChoices.map((t) => {
-                    const Icon = typeIcons[t] ?? AppWindow;
-                    const selected = formData.type === t;
-                    return (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => toggle("type", t)}
-                        aria-pressed={selected}
-                        className="group flex items-center gap-3 border-b border-border py-3.5 text-left"
-                      >
-                        <Icon className={`h-[18px] w-[18px] shrink-0 ${selected ? "text-text-heading" : "text-text-subtle group-hover:text-text-heading"}`} strokeWidth={1.6} />
-                        <span className={`flex-1 text-[15px] ${selected ? "text-text-heading" : "text-text-muted group-hover:text-text-heading"}`}>{t}</span>
-                        <span
-                          className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors ${
-                            selected ? "border-text-heading bg-text-heading text-on-primary" : "border-border-strong group-hover:border-text-subtle"
-                          }`}
-                        >
-                          {selected && <Check className="h-3 w-3" strokeWidth={3} />}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              {/* 03 Budget */}
-              <fieldset>
-                <legend className={formSection}>
-                  <span className="font-mono text-text-subtle">03</span> Rough budget
-                </legend>
-                <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border-strong bg-border-strong sm:grid-cols-3 xl:grid-cols-5">
-                  {budgets.map((b, i) => {
-                    const selected = formData.budget === b;
-                    const isLast = i === budgets.length - 1;
-                    return (
-                      <button
-                        key={b}
-                        type="button"
-                        onClick={() => toggle("budget", b)}
-                        aria-pressed={selected}
-                        className={`min-h-[48px] whitespace-nowrap px-3 text-[13.5px] transition-colors ${isLast ? "col-span-2 xl:col-span-1" : ""} ${
-                          selected ? "bg-text-heading font-medium text-on-primary" : "bg-bg text-text-muted hover:bg-surface-hover hover:text-text-heading"
-                        }`}
-                      >
-                        {b}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              {/* 04 Details */}
-              <fieldset>
-                <legend className={formSection}>
-                  <span className="font-mono text-text-subtle">04</span> Tell us about it
-                </legend>
-                <label className="mt-5 block">
-                  <span className="sr-only">About the project (required)</span>
-                  <textarea
-                    required
-                    value={formData.message}
-                    onChange={set("message")}
-                    rows={4}
-                    maxLength={2000}
-                    placeholder="What would you like to build, and what problem should it solve? *"
-                    className={`${field} resize-none`}
+                <div className="flex gap-3">
+                  <SelectField id="contact-dial" value={form.dial} onChange={(v) => set("dial", v)} className="w-[124px] shrink-0">
+                    {dialCodes.map(([code, cc]) => (
+                      <option key={code} value={code}>
+                        {code} {cc}
+                      </option>
+                    ))}
+                  </SelectField>
+                  <input
+                    id="contact-phone"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) => set("phone", e.target.value)}
+                    autoComplete="tel-national"
+                    placeholder="Phone"
+                    className={contactField}
                   />
-                </label>
-                <p className="mt-2 text-right font-mono text-[12px] text-text-subtle">{formData.message.length}/2000</p>
-              </fieldset>
+                </div>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+                <div>
+                  <label htmlFor="contact-topic" className={contactLabel}>Topic</label>
+                  <SelectField id="contact-topic" value={form.type} onChange={(v) => set("type", v)}>
+                    {topicChoices.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </SelectField>
+                </div>
+                <div>
+                  <label htmlFor="contact-budget" className={contactLabel}>Rough budget</label>
+                  <SelectField id="contact-budget" value={form.budget} onChange={(v) => set("budget", v)}>
+                    {budgets.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </SelectField>
+                </div>
+              </div>
+
+              <label className="block">
+                <span className={contactLabel}>Message</span>
+                <textarea
+                  required
+                  rows={5}
+                  value={form.message}
+                  onChange={(e) => set("message", e.target.value)}
+                  placeholder="Tell us what you would like to build and what problem it should solve."
+                  className={`${contactField} h-auto resize-none py-3.5`}
+                />
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-3 text-[14px] text-text-muted">
+                <input
+                  type="checkbox"
+                  required
+                  checked={form.consent}
+                  onChange={(e) => set("consent", e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-border-strong bg-surface accent-[#F4EFE4]"
+                />
+                I agree to be contacted about this enquiry.
+              </label>
 
               {status === "error" && (
-                <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-text-heading">
-                  The enquiry could not be sent. Please try again, or email us at {EMAIL}.
+                <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-text-heading">
+                  The message could not be sent. Please try again, or email us at {EMAIL}.
                 </p>
               )}
 
-              <div className="flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-                <p className="flex items-center gap-2 text-[13px] text-text-subtle">
-                  <ShieldCheck className="h-4 w-4" strokeWidth={1.6} /> Free consultation. No commitment.
-                </p>
-                <button type="submit" disabled={status === "loading"} className={`${btnPrimary} shrink-0 whitespace-nowrap disabled:opacity-60`}>
-                  {status === "loading" ? "Sending…" : (
-                    <>
-                      Send enquiry <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
+              <div className="flex justify-end pt-1">
+                <button
+                  type="submit"
+                  disabled={status === "loading"}
+                  className="group inline-flex h-12 items-center gap-3 rounded-full bg-primary pl-6 pr-1.5 text-[15px] font-medium text-on-primary transition-[background-color,box-shadow] duration-300 hover:bg-primary-hover hover:shadow-[0_8px_24px_-8px_rgba(244,239,228,0.45)] disabled:opacity-60"
+                >
+                  {status === "loading" ? "Sending…" : "Send message"}
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bg text-text-heading transition-transform duration-300 group-hover:rotate-45">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
                 </button>
               </div>
             </form>
@@ -1529,8 +1514,7 @@ const socials = [
 const footerSections = [
   { id: "work", label: "Work" },
   { id: "services", label: "Services" },
-  { id: "industries", label: "Industries" },
-  { id: "process", label: "How we work" },
+  { id: "process", label: "Process" },
   { id: "team", label: "Team" },
   { id: "contact", label: "Contact" },
 ];
@@ -1598,39 +1582,18 @@ export function Footer() {
         </div>
       </Wrap>
 
-      {/* Link columns */}
+      {/* One simple row: brand, a few key links, socials */}
       <div className="border-t border-border">
-        <Wrap className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.2fr_1fr] lg:gap-10">
-          <div className="sm:col-span-2 lg:col-span-1">
-            <a href="/" onClick={(e) => goToSection(e, "top")} className="inline-flex items-center gap-3" aria-label="Zeploy Tech home">
-              <img src="/logo-mark.webp" alt="" width="36" height="36" className="h-9 w-9 rounded-lg" />
-              <span className="font-display text-[20px] tracking-[-0.02em] text-text-heading">
-                <span className="font-semibold">Zeploy</span> <span className="text-text-muted">Tech</span>
-              </span>
-            </a>
-            <p className="mt-5 max-w-[320px] text-[15px] leading-relaxed text-text-muted">
-              We Deploy Your Vision. A software engineering studio building web platforms, mobile apps and AI systems.
-            </p>
-            <div className="mt-6 flex gap-2">
-              {socials.map(({ label, href, event, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  onClick={() => trackGAEvent(event, { button_text: `${label} Footer` })}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-text-muted transition-colors hover:border-text-subtle hover:text-text-heading"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
-          </div>
+        <Wrap className="flex flex-col gap-8 py-12 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+          <a href="/" onClick={(e) => goToSection(e, "top")} className="inline-flex shrink-0 items-center gap-3" aria-label="Zeploy Tech home">
+            <img src="/logo-mark.webp" alt="" width="36" height="36" className="h-9 w-9 rounded-lg" />
+            <span className="font-display text-[20px] tracking-[-0.02em] text-text-heading">
+              <span className="font-semibold">Zeploy</span> <span className="text-text-muted">Tech</span>
+            </span>
+          </a>
 
-          <nav aria-label="Sections">
-            <p className={footerHeading}>Studio</p>
-            <ul className="mt-5">
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-8 gap-y-2">
               {footerSections.map((l) => (
                 <li key={l.id}>
                   <a href={`/#${l.id}`} onClick={(e) => goToSection(e, l.id)} className={footerLink}>
@@ -1638,50 +1601,28 @@ export function Footer() {
                   </a>
                 </li>
               ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Services">
-            <p className={footerHeading}>Services</p>
-            <ul className="mt-5">
-              {serviceData.map((s) => (
-                <li key={s.slug}>
-                  <Link to="/services/$slug" params={{ slug: s.slug }} className={footerLink}>
-                    {s.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Resources">
-            <p className={footerHeading}>Resources</p>
-            <ul className="mt-5">
-              {morePages.map((m) => (
-                <li key={m.to}>
-                  <Link to={m.to} className={footerLink}>
-                    {m.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div>
-            <p className={footerHeading}>Contact</p>
-            <ul className="mt-5">
               <li>
-                <a href={`mailto:${EMAIL}`} className={`${footerLink} break-all`}>
-                  {EMAIL}
-                </a>
+                <Link to="/faq" className={footerLink}>
+                  FAQ
+                </Link>
               </li>
-              <li>
-                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={footerLink}>
-                  WhatsApp
-                </a>
-              </li>
-              <li className="pt-2 text-[15px] text-text-subtle">Pakistan · Serving clients worldwide</li>
             </ul>
+          </nav>
+
+          <div className="flex gap-2">
+            {socials.map(({ label, href, event, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                onClick={() => trackGAEvent(event, { button_text: `${label} Footer` })}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong text-text-muted transition-colors hover:border-text-subtle hover:text-text-heading"
+              >
+                <Icon className="h-4 w-4" />
+              </a>
+            ))}
           </div>
         </Wrap>
       </div>
