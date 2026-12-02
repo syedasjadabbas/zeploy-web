@@ -172,13 +172,13 @@ const marqueeItems = ["Web applications", "Mobile apps", "SaaS platforms", "AI s
 
 export function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pt-[76px]">
-      <Wrap className="grid items-center gap-6 pt-14 pb-16 md:pt-20 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:pt-24 lg:pb-24">
+    <section id="top" className="first-screen relative overflow-hidden pt-[76px]">
+      <Wrap className="grid items-center gap-6 pt-14 pb-16 md:pt-20 lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:pt-24 lg:pb-24 desk:min-h-[calc(100svh/var(--hz)-76px)] desk:grid-cols-[1.3fr_1fr] desk:gap-10 desk:px-20 desk:py-12">
         <div className="relative z-10">
           <div className="fade-in" style={{ animationDelay: "0.1s" }}>
             <Eyebrow>Software engineering studio</Eyebrow>
           </div>
-          <h1 className="mt-8 font-display font-medium tracking-[-0.03em] text-[clamp(40px,7.2vw,120px)] leading-[1.02] text-text-heading">
+          <h1 className="mt-8 font-display font-medium tracking-[-0.03em] text-[clamp(40px,7.2vw,120px)] leading-[1.02] text-text-heading desk:text-[116px]">
             {heroLines.map((l, i) => (
               <span key={l.text} className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
                 <span className={`rise ${l.italic ? "text-text-muted" : ""}`} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>
@@ -187,7 +187,7 @@ export function Hero() {
               </span>
             ))}
           </h1>
-          <p className="fade-in mt-8 max-w-[480px] text-lg leading-relaxed text-text-muted md:text-xl" style={{ animationDelay: "0.6s" }}>
+          <p className="fade-in mt-8 max-w-[480px] text-lg leading-relaxed text-text-muted md:text-xl desk:text-xl" style={{ animationDelay: "0.6s" }}>
             Web platforms, mobile apps and AI systems, engineered to last.
           </p>
           <div className="fade-in mt-10 flex flex-wrap gap-4" style={{ animationDelay: "0.75s" }}>
@@ -200,7 +200,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="fade-in relative w-full pt-10 lg:pt-0 lg:pr-16 xl:pr-24" style={{ animationDelay: "0.4s" }}>
+        <div className="fade-in relative w-full pt-10 lg:pt-0 lg:pr-16 xl:pr-24 desk:pt-0 desk:pr-24" style={{ animationDelay: "0.4s" }}>
           <ZeeHero />
         </div>
       </Wrap>

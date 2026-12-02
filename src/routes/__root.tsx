@@ -136,9 +136,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/* First screen lock: on laptops and desktops (fine pointer, landscape) the navbar and hero are laid out
+            at a 1920 x 920 design size and scaled to the window, so browser zoom never changes that first view. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var W=1920,H=920;function a(){var d=document.documentElement,w=innerWidth,h=innerHeight,l=matchMedia('(pointer:fine)').matches&&w/h>=1.25;d.classList.toggle('desk-lock',l);d.style.setProperty('--hz',l?String(Math.min(w/W,h/H)):'1')}a();addEventListener('resize',a);var m=matchMedia('(pointer:fine)');m.addEventListener&&m.addEventListener('change',a)})();",
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronDown, Mail, CircleHelp, Facebook, Instagram, Linkedin, Menu, Quote, ShieldCheck, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { trackGAEvent } from "../../lib/analytics";
@@ -31,7 +32,7 @@ function SocialLinks({ where, className = "", size = "sm" }: { where: string; cl
           rel="noopener noreferrer"
           aria-label={`Zeploy Tech on ${label}`}
           onClick={() => trackGAEvent(event, { button_text: `${label} ${where}` })}
-          className={`flex ${box} items-center justify-center rounded-[6px] text-text-subtle transition-colors hover:text-text-heading`}
+          className={`flex ${box} items-center justify-center rounded-full text-text-subtle transition-colors hover:bg-surface hover:text-text-heading`}
         >
           <Icon className="h-4 w-4" strokeWidth={1.8} />
         </a>
@@ -50,7 +51,17 @@ const menuGroups = [
   { title: "Resources", items: pages.slice(2) },
 ];
 
-function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
+function MoreMenu({
+  currentPath,
+  onContact,
+  highlight,
+  onHover,
+}: {
+  currentPath: string;
+  onContact: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  highlight: boolean;
+  onHover: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
   const hoveredAt = useRef(0);
@@ -75,10 +86,16 @@ function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: 
   useEffect(() => setOpen(false), [currentPath]);
 
   return (
-    <li ref={ref} className="relative" onMouseEnter={() => {
+    <li
+      ref={ref}
+      className="relative"
+      onMouseEnter={() => {
         hoveredAt.current = Date.now();
         setOpen(true);
-      }} onMouseLeave={() => setOpen(false)}>
+        onHover();
+      }}
+      onMouseLeave={() => setOpen(false)}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -88,16 +105,20 @@ function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: 
           if (Date.now() - hoveredAt.current < 400) return setOpen(true);
           setOpen((o) => !o);
         }}
-        className={`group relative inline-flex h-11 items-center gap-1 text-[15px] transition-colors ${
-          active || open ? "text-text-heading" : "text-text-subtle hover:text-text-heading"
+        className={`relative inline-flex h-9 items-center gap-1 rounded-full pl-4 pr-3 text-[14px] transition-colors duration-200 ${
+          highlight || active || open ? "text-text-heading" : "text-text-muted hover:text-text-heading"
         }`}
       >
-        More
-        <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
-        <span
-          aria-hidden="true"
-          className={`absolute inset-x-0 bottom-2.5 h-px origin-left bg-text-heading transition-transform duration-300 ${active ? "scale-x-100" : "scale-x-0"}`}
-        />
+        {highlight && (
+          <motion.span
+            layoutId="nav-highlight"
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full bg-surface-hover ring-1 ring-border-strong/70"
+            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+          />
+        )}
+        <span className="relative">More</span>
+        <ChevronDown className={`relative h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
       {/* Mega menu: full width under the header */}
       <div
@@ -106,7 +127,7 @@ function MoreMenu({ currentPath, onContact }: { currentPath: string; onContact: 
         }`}
       >
         <div className="mx-auto max-w-[1920px] px-5 md:px-10 lg:px-16 xl:px-20">
-          <div className="relative overflow-hidden rounded-2xl border border-border-strong/70 bg-bg/95 shadow-[0_40px_80px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+          <div className="relative overflow-hidden rounded-2xl border border-border-strong/70 bg-bg shadow-[0_40px_80px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl">
             {/* subtle texture */}
             <span
               aria-hidden="true"
@@ -188,6 +209,7 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -245,7 +267,7 @@ export default function Nav() {
 
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth >= 768) setMobileOpen(false);
+      if (window.innerWidth >= 1024) setMobileOpen(false);
     };
     window.addEventListener("resize", onResize, { passive: true });
     return () => window.removeEventListener("resize", onResize);
@@ -258,28 +280,46 @@ export default function Nav() {
     };
   }, [mobileOpen]);
 
+  // The highlight sits on the hovered item, otherwise on the current section or page.
+  const onMorePage = pages.some((p) => p.to === location.pathname);
+  const highlightId = hovered ?? (links.some((l) => l.id === activeSection) ? activeSection : onMorePage ? "more" : null);
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
-        scrolled || mobileOpen ? "border-b border-border bg-bg" : "border-b border-transparent"
+      className={`first-screen fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
+        mobileOpen ? "border-b border-border bg-bg" : scrolled ? "border-b border-border/60 bg-bg/70 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-[76px] max-w-[1920px] items-center gap-10 px-5 md:px-10 lg:px-16 xl:px-20">
+      <div className="mx-auto flex h-[76px] max-w-[1920px] items-center justify-between gap-6 px-5 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-16 xl:px-20 desk:grid desk:grid-cols-[1fr_auto_1fr] desk:px-20">
         {/* Brand */}
-        <a href="/" onClick={(e) => goTo(e, "top")} className="flex shrink-0 items-center gap-3" aria-label="Zeploy Tech home">
-          <img src="/logo-mark.webp" alt="" width="34" height="34" fetchPriority="high" className="h-[34px] w-[34px]" />
+        <a href="/" onClick={(e) => goTo(e, "top")} className="group flex shrink-0 items-center gap-3 justify-self-start" aria-label="Zeploy Tech home">
+          <img
+            src="/logo-mark.webp"
+            alt=""
+            width="36"
+            height="36"
+            fetchPriority="high"
+            className="h-9 w-9 rounded-[10px] transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-105"
+          />
           <span className="font-display text-[20px] leading-none tracking-[-0.02em] text-text-heading">
             <span className="font-semibold">Zeploy</span> <span className="font-normal text-text-muted">Tech</span>
           </span>
         </a>
 
-        {/* Section links */}
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-7 lg:gap-9">
+        {/* Section links in a floating pill, with a highlight that glides between items */}
+        <nav aria-label="Main" className="hidden justify-self-center lg:block desk:block">
+          <ul
+            onMouseLeave={() => setHovered(null)}
+            className={`flex items-center gap-0.5 rounded-full border p-1 transition-[background-color,border-color,box-shadow] duration-300 ${
+              scrolled
+                ? "border-border-strong/80 bg-surface/90 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]"
+                : "border-border-strong/50 bg-surface/50"
+            }`}
+          >
             {links.map((l) => {
               const active = activeSection === l.id;
               return (
-                <li key={l.id}>
+                <li key={l.id} onMouseEnter={() => setHovered(l.id)}>
                   <a
                     href={l.href}
                     aria-current={active ? "true" : undefined}
@@ -287,41 +327,53 @@ export default function Nav() {
                       goTo(e, l.id);
                       trackLink(l.id, l.label);
                     }}
-                    className={`group relative inline-flex h-11 items-center text-[15px] transition-colors ${
-                      active ? "text-text-heading" : "text-text-subtle hover:text-text-heading"
+                    className={`relative inline-flex h-9 items-center rounded-full px-4 text-[14px] transition-colors duration-200 ${
+                      highlightId === l.id || active ? "text-text-heading" : "text-text-muted hover:text-text-heading"
                     }`}
                   >
-                    {l.label}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-x-0 bottom-2.5 h-px origin-left bg-text-heading transition-transform duration-300 ${
-                        active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                      }`}
-                    />
+                    {highlightId === l.id && (
+                      <motion.span
+                        layoutId="nav-highlight"
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-surface-hover ring-1 ring-border-strong/70"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative">{l.label}</span>
+                    {active && <span aria-hidden="true" className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-text-heading" />}
                   </a>
                 </li>
               );
             })}
-            <MoreMenu currentPath={location.pathname} onContact={(e) => goTo(e, "contact")} />
+            <MoreMenu
+              currentPath={location.pathname}
+              onContact={(e) => goTo(e, "contact")}
+              highlight={highlightId === "more"}
+              onHover={() => setHovered("more")}
+            />
           </ul>
         </nav>
 
         {/* Actions */}
-        <div className="ml-auto flex items-center gap-5">
-          <SocialLinks where="Header" className="hidden lg:flex" />
+        <div className="flex items-center gap-4 justify-self-end">
+          <SocialLinks where="Header" className="hidden xl:flex desk:flex" />
+          <span aria-hidden="true" className="hidden h-5 w-px bg-border-strong xl:block desk:block" />
           <a
             href="/#contact"
             onClick={(e) => {
               goTo(e, "contact");
               trackGAEvent("contact_click", { button_text: "Start a project" });
             }}
-            className="hidden h-10 shrink-0 items-center whitespace-nowrap rounded-[6px] bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover sm:inline-flex"
+            className="group hidden h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-primary pl-5 pr-1.5 text-[14px] font-medium text-on-primary transition-[background-color,box-shadow] duration-300 hover:bg-primary-hover hover:shadow-[0_8px_24px_-8px_rgba(244,239,228,0.45)] sm:inline-flex desk:inline-flex"
           >
             Start a project
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bg text-text-heading transition-transform duration-300 group-hover:rotate-[-45deg]">
+              <ArrowRight className="h-4 w-4" />
+            </span>
           </a>
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-11 w-11 items-center justify-center rounded-[6px] border border-border-strong text-text-heading md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border-strong text-text-heading lg:hidden desk:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -332,7 +384,7 @@ export default function Nav() {
 
       {/* Mobile menu */}
       <div
-        className={`md:hidden overflow-hidden transition-[max-height,opacity] duration-300 ${
+        className={`lg:hidden desk:hidden overflow-hidden transition-[max-height,opacity] duration-300 ${
           mobileOpen ? "max-h-[calc(100dvh-76px)] opacity-100" : "max-h-0 opacity-0"
         }`}
       >

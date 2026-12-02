@@ -467,7 +467,7 @@ export default function Zee() {
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.94 }}
             aria-label="Open Zee AI Assistant"
-            className="group fixed bottom-4 right-4 z-[60] flex h-14 w-14 cursor-pointer items-center justify-center rounded-full shadow-[0_12px_32px_-8px_rgba(47,102,240,0.75)] ring-2 ring-[#2F66F0]/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg sm:bottom-5 sm:right-5 sm:h-16 sm:w-16"
+            className="first-screen group fixed bottom-4 right-4 z-[60] flex h-14 w-14 cursor-pointer items-center justify-center rounded-full shadow-[0_12px_32px_-8px_rgba(47,102,240,0.75)] ring-2 ring-[#2F66F0]/60 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg sm:bottom-5 sm:right-5 sm:h-16 sm:w-16"
           >
             <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#2F66F0]/30 animate-ping [animation-duration:2.6s] motion-reduce:animate-none" />
             <img src="/zee-bot-128.webp" alt="" width="64" height="64" className="relative h-full w-full select-none rounded-full object-cover pointer-events-none" draggable={false} />

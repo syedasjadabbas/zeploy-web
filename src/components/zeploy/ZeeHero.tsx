@@ -120,7 +120,7 @@ export default function ZeeHero() {
 
   return (
     <motion.div
-      className="relative mx-auto w-full max-w-[260px] sm:max-w-[320px] lg:max-w-[380px] xl:max-w-[420px]"
+      className="relative mx-auto w-full max-w-[260px] sm:max-w-[320px] lg:max-w-[380px] xl:max-w-[420px] desk:max-w-[440px]"
       style={{ aspectRatio: `${W} / ${H}`, perspective: 1100 }}
       initial={reduce ? false : { opacity: 0, y: 40, scale: 0.92 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -271,7 +271,7 @@ export default function ZeeHero() {
         ))}
 
       {/* speech bubble */}
-      <div className="pointer-events-none absolute right-[-4%] top-[-6%] z-10 sm:right-[-12%] sm:top-[0%]">
+      <div className="pointer-events-none absolute right-[-4%] top-[-6%] z-10 sm:right-[-12%] sm:top-[0%] desk:right-[-12%] desk:top-[0%]">
         <AnimatePresence mode="wait">
           <motion.p
             key={hover ? "hover" : msg}
