@@ -15,7 +15,6 @@ import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, 
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import ZeeHero from "./ZeeHero";
-import { industries as industryData } from "@/data/industries";
 import { trackGAEvent } from "../../lib/analytics";
 import imgAsjad from "@/assets/images/asjad.webp";
 import imgAsad from "@/assets/images/asad.webp";
@@ -783,28 +782,40 @@ export function Services() {
 }
 
 /* ---------- INDUSTRIES ---------- */
-// `work` lists the real projects we have shipped in or next to each industry.
+// Plain-language summary per industry. `work` lists only real projects we have shipped in or next to it.
 const industries = [
-  { slug: "saas", name: "SaaS", icon: Cpu, work: ["Cortex Mesh", "Synthwave"] },
-  { slug: "ecommerce", name: "E-commerce", icon: ShoppingBag, work: ["EduCart"] },
-  { slug: "education", name: "Education", icon: GraduationCap, work: ["MockAI"] },
-  { slug: "fintech", name: "FinTech", icon: Landmark, work: ["NeuralPay"] },
-  { slug: "hospitality", name: "Hospitality", icon: UtensilsCrossed, work: ["FrameGrill Hub", "Oh My Fries"] },
-  { slug: "retail", name: "Retail", icon: Store, work: ["ApexInventory Hub"] },
-  { slug: "logistics", name: "Logistics", icon: Truck, work: ["ApexInventory Hub"] },
-  { slug: "real-estate", name: "Real Estate", icon: Building2, work: ["EdilVista"] },
-  { slug: "healthcare", name: "Healthcare", icon: HeartPulse, work: [] },
-  { slug: "startups", name: "Startups", icon: Rocket, work: [] },
-  { slug: "professional-services", name: "Professional Services", icon: Briefcase, work: [] },
-  { slug: "nonprofits", name: "Nonprofits", icon: HeartHandshake, work: [] },
+  { slug: "saas", name: "SaaS", icon: Cpu, line: "Online software that businesses subscribe to.", examples: ["Sign-up and monthly billing", "Customer dashboards", "Team accounts and roles"], work: ["Cortex Mesh", "Synthwave"] },
+  { slug: "ecommerce", name: "E-commerce", icon: ShoppingBag, line: "Online shops that are quick and easy to buy from.", examples: ["Online stores", "Wholesale ordering", "Subscription boxes"], work: ["EduCart"] },
+  { slug: "education", name: "Education", icon: GraduationCap, line: "Tools that help people learn and teach.", examples: ["Online courses", "Practice tests and interviews", "Student portals"], work: ["MockAI"] },
+  { slug: "fintech", name: "FinTech", icon: Landmark, line: "Money apps that people can trust.", examples: ["Payments and invoicing", "Digital wallets", "Billing for online services"], work: ["NeuralPay"] },
+  { slug: "hospitality", name: "Hospitality", icon: UtensilsCrossed, line: "Ordering and booking for restaurants, cafes and hotels.", examples: ["Online ordering", "Table and room booking", "Loyalty rewards"], work: ["FrameGrill Hub", "Oh My Fries"] },
+  { slug: "retail", name: "Retail", icon: Store, line: "Keep stock, sales and stores in sync.", examples: ["Stock tracking", "Sales dashboards", "Multi-store management"], work: ["ApexInventory Hub"] },
+  { slug: "logistics", name: "Logistics", icon: Truck, line: "Know where every order is, from warehouse to door.", examples: ["Warehouse stock", "Order and delivery tracking", "Driver apps"], work: ["ApexInventory Hub"] },
+  { slug: "real-estate", name: "Real Estate", icon: Building2, line: "Show, sell and manage property online.", examples: ["Property listings", "Project and site management", "Tenant portals"], work: ["EdilVista"] },
+  { slug: "healthcare", name: "Healthcare", icon: HeartPulse, line: "Simple, private tools for clinics and patients.", examples: ["Appointment booking", "Patient records", "Online consultations"], work: [] },
+  { slug: "startups", name: "Startups", icon: Rocket, line: "Turn an idea into a working product, fast.", examples: ["A first version to test", "Demos for investors", "Features as you grow"], work: [] },
+  { slug: "professional-services", name: "Professional Services", icon: Briefcase, line: "Less paperwork for firms and agencies.", examples: ["Client portals", "Bookings and invoices", "Document handling"], work: [] },
+  { slug: "nonprofits", name: "Nonprofits", icon: HeartHandshake, line: "Make giving and volunteering easy.", examples: ["Online donations", "Volunteer sign-up", "Impact reports"], work: [] },
 ];
 
 export function Industries() {
   const [active, setActive] = useState(0);
   const reduce = useReducedMotion();
   const current = industries[active];
-  const data = industryData.find((x) => x.slug === current.slug);
   const CurrentIcon = current.icon;
+  const projectsHere = current.work.map((n) => work.find((w) => w.name === n)).filter((w): w is WorkItem => Boolean(w));
+
+  const pick = (i: number) => {
+    setActive(i);
+    trackGAEvent("industry_click", { button_text: `Pick ${industries[i].name}` });
+  };
+
+  const toWork = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const el = document.getElementById("work");
+    if (!el) return;
+    e.preventDefault();
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" });
+  };
 
   return (
     <Section id="industries">
@@ -814,103 +825,130 @@ export function Industries() {
           <RevealTitle text="Built for the businesses *we know.*" className={`mt-6 max-w-[900px] ${titleCls}`} />
         </div>
         <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
-          Twelve sectors where we understand the workflows, the users and the edge cases before the first meeting.
+          Pick your industry to see what we can build for you.
         </motion.p>
       </div>
 
-      <div className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
-        {/* Industry tiles */}
-        <ul className="grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
-          {industries.map((ind, i) => {
-            const Icon = ind.icon;
-            const isActive = i === active;
-            return (
-              <motion.li key={ind.slug} {...reveal} transition={{ ...reveal.transition, delay: (i % 2) * 0.05 }} className="border-b border-border">
-                <Link
-                  to="/industries/$slug"
-                  params={{ slug: ind.slug }}
-                  onMouseEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
-                  onClick={() => trackGAEvent("industry_click", { button_text: ind.name, page: `/industries/${ind.slug}` })}
-                  className="group relative flex items-center gap-4 py-5"
-                >
-                  <Icon
-                    className={`h-5 w-5 shrink-0 transition-colors duration-300 ${isActive ? "text-text-subtle lg:text-text-heading" : "text-text-subtle group-hover:text-text-heading"}`}
-                    strokeWidth={1.5}
-                  />
-                  <span
-                    className={`flex-1 font-display text-[20px] font-medium leading-tight tracking-[-0.02em] transition-[color,transform] duration-300 md:text-[24px] ${
-                      isActive ? "text-text-muted group-hover:text-text-heading lg:translate-x-1 lg:text-text-heading" : "text-text-muted group-hover:text-text-heading"
-                    }`}
-                  >
-                    {ind.name}
-                  </span>
-                  <ArrowUpRight
-                    className={`h-4 w-4 shrink-0 text-text-heading transition-[opacity,transform] duration-300 ${isActive ? "opacity-0 group-hover:opacity-100 lg:opacity-100" : "opacity-0 group-hover:opacity-100"} group-hover:-translate-y-0.5 group-hover:translate-x-0.5`}
-                  />
-                </Link>
-              </motion.li>
-            );
-          })}
-        </ul>
-
-        {/* Desktop: what we build for the industry under the cursor */}
-        <div className="hidden lg:block">
-          <div className="sticky top-[110px] border-t border-border-strong pt-8">
-            <motion.div
-              key={current.slug}
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE }}
-              aria-live="polite"
+      {/* Industry picker: wraps on desktop, scrolls sideways on phones */}
+      <motion.div
+        {...reveal}
+        role="tablist"
+        aria-label="Industries"
+        className="-mx-5 mt-12 flex gap-2 overflow-x-auto px-5 pb-2 md:mx-0 md:mt-16 md:flex-wrap md:px-0"
+      >
+        {industries.map((ind, i) => {
+          const Icon = ind.icon;
+          const on = i === active;
+          return (
+            <button
+              key={ind.slug}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls="industry-panel"
+              onClick={() => pick(i)}
+              className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-[15px] transition-colors duration-300 ${
+                on ? "border-transparent text-on-primary" : "border-border-strong text-text-muted hover:border-text-subtle hover:text-text-heading"
+              }`}
             >
-              <div className="flex items-center justify-between">
-                <CurrentIcon className="h-7 w-7 text-text-heading" strokeWidth={1.4} />
+              {on && <motion.span layoutId="industry-pill" className="absolute inset-0 rounded-full bg-text-heading" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+              <Icon className="relative h-4 w-4" strokeWidth={1.6} />
+              <span className="relative whitespace-nowrap">{ind.name}</span>
+            </button>
+          );
+        })}
+      </motion.div>
+
+      {/* The chosen industry */}
+      <div id="industry-panel" role="tabpanel" aria-live="polite" className="mt-10 border-t border-border-strong pt-10 md:mt-12 md:pt-12">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.slug}
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16 xl:gap-24"
+          >
+            <div className="flex flex-col">
+              <div className="flex items-center gap-4">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full border border-border-strong">
+                  <CurrentIcon className="h-6 w-6 text-text-heading" strokeWidth={1.5} />
+                </span>
                 <span className="font-mono text-[12px] tabular-nums text-text-subtle">
                   {pad(active + 1)} / {pad(industries.length)}
                 </span>
               </div>
-              <h3 className="mt-8 font-display text-[36px] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading xl:text-[42px]">
-                {data?.title ?? current.name}
-              </h3>
+              <h3 className="mt-7 font-display text-[clamp(34px,4vw,52px)] font-medium leading-[1.02] tracking-[-0.03em] text-text-heading">{current.name}</h3>
+              <p className="mt-3 max-w-[460px] text-[18px] leading-relaxed text-text">{current.line}</p>
 
-              {data && data.useCases.length > 0 && (
-                <div className="mt-8">
-                  <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">What we build</p>
-                  <ul className="mt-4 border-t border-border">
-                    {data.useCases.slice(0, 4).map((u) => (
-                      <li key={u.title} className="flex items-center gap-3 border-b border-border py-3 text-[15px] text-text">
-                        <Check className="h-4 w-4 shrink-0 text-text-subtle" strokeWidth={2} />
-                        {u.title}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {current.work.length > 0 && (
-                <div className="mt-8">
-                  <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">Related work</p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {current.work.map((w) => (
-                      <span key={w} className="rounded-full border border-border-strong px-3 py-1.5 text-[13px] text-text">{w}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <p className="mt-9 text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">We can build</p>
+              <ul className="mt-3 border-t border-border">
+                {current.examples.map((ex) => (
+                  <li key={ex} className="flex items-center gap-3 border-b border-border py-3.5 text-[16px] text-text-heading">
+                    <Check className="h-4 w-4 shrink-0 text-text-subtle" strokeWidth={2} />
+                    {ex}
+                  </li>
+                ))}
+              </ul>
 
               <Link
                 to="/industries/$slug"
                 params={{ slug: current.slug }}
-                onClick={() => trackGAEvent("industry_click", { button_text: `${current.name} card`, page: `/industries/${current.slug}` })}
-                className="group/link mt-10 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-medium text-text-heading"
+                onClick={() => trackGAEvent("industry_click", { button_text: current.name, page: `/industries/${current.slug}` })}
+                className={`${btnSecondary} mt-9 self-start`}
               >
-                Explore {current.name.toLowerCase()}
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-1" />
+                More about {current.name} <ArrowRight className="h-4 w-4" />
               </Link>
-            </motion.div>
-          </div>
-        </div>
+            </div>
+
+            {/* Real projects in this industry, or an honest note when there are none yet */}
+            <div>
+              {projectsHere.length > 0 ? (
+                <>
+                  <p className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">
+                    {projectsHere.length > 1 ? "Projects we have shipped here" : "A project we have shipped here"}
+                  </p>
+                  <ul className={`mt-4 grid gap-6 ${projectsHere.length > 1 ? "sm:grid-cols-2" : ""}`}>
+                    {projectsHere.map((p) => (
+                      <li key={p.name}>
+                        <a href="#work" onClick={toWork} className="group block">
+                          <span className="block overflow-hidden rounded-xl bg-surface">
+                            <img
+                              src={p.image}
+                              alt={`${p.name}, ${p.kind}`}
+                              width="1024"
+                              height="683"
+                              loading="lazy"
+                              className="aspect-[3/2] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
+                            />
+                          </span>
+                          <span className="mt-4 flex items-baseline justify-between gap-3">
+                            <span className="font-display text-[20px] font-medium tracking-[-0.02em] text-text-heading">{p.name}</span>
+                            <ArrowUpRight className="h-4 w-4 shrink-0 text-text-subtle transition-[color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text-heading" />
+                          </span>
+                          <span className="mt-1 block text-[14px] text-text-muted">{p.kind}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <div className="flex h-full flex-col justify-center border-l border-border pl-8 lg:pl-12">
+                  <p className="font-display text-[clamp(24px,2.4vw,32px)] font-medium leading-[1.2] tracking-[-0.02em] text-text-heading">
+                    No {current.name.toLowerCase()} project in our portfolio yet. <span className="text-text-muted">The same building blocks still apply.</span>
+                  </p>
+                  <p className="mt-4 max-w-[440px] text-[16px] leading-relaxed text-text-muted">
+                    Tell us how your business works today and we will suggest a simple plan, free of charge.
+                  </p>
+                  <a href="#contact" onClick={(e) => scrollToContact(e, `Industry ${current.name}`)} className={`${btnPrimary} mt-8 self-start`}>
+                    Tell us about your business <ArrowRight className="h-4 w-4" />
+                  </a>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </Section>
   );
