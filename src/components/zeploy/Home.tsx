@@ -11,7 +11,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, Building2, Check, ChevronDown, CircleHelp, Clock, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Mail, MessageCircle, Rocket, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Store, Truck, User, UtensilsCrossed, X } from "lucide-react";
+import { AppWindow, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BrainCircuit, Briefcase, ClipboardList, Hammer, LifeBuoy, MessagesSquare, Building2, Check, ChevronDown, CircleHelp, Clock, Cloud, Cpu, Facebook, Github, Globe, GraduationCap, HeartHandshake, HeartPulse, Instagram, Landmark, Layers, Linkedin, Mail, MessageCircle, Rocket, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Store, Truck, User, UtensilsCrossed, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { projects } from "@/data/projects";
 import ZeeHero from "./ZeeHero";
@@ -957,20 +957,45 @@ export function Industries() {
 /* ---------- HOW WE WORK ---------- */
 // Plain-language version of the process on the Reliability page.
 const processSteps = [
-  { title: "Understand", text: "We learn how your business works and agree on what success looks like.", gets: "A free consultation" },
-  { title: "Plan", text: "We map out what to build, how long it will take and what it will cost, before any work starts.", gets: "A clear scope, timeline and quote" },
-  { title: "Build", text: "We build in two-week rounds, so you see real progress and can give feedback as we go.", gets: "Regular updates you can try yourself" },
-  { title: "Launch", text: "We test everything carefully and release it live without disrupting your business.", gets: "A live product, tested and monitored" },
-  { title: "Support", text: "We stay on after launch to fix, improve and grow your product with you.", gets: "Ongoing help whenever you need it" },
+  { title: "Understand", icon: MessagesSquare, text: "We learn how your business works and agree on what success looks like.", gets: "A free consultation" },
+  { title: "Plan", icon: ClipboardList, text: "We map out what to build, how long it will take and what it will cost, before any work starts.", gets: "A clear scope, timeline and quote" },
+  { title: "Build", icon: Hammer, text: "We build in two-week rounds, so you see real progress and can give feedback as we go.", gets: "Regular updates you can try yourself" },
+  { title: "Launch", icon: Rocket, text: "We test everything carefully and release it live without disrupting your business.", gets: "A live product, tested and monitored" },
+  { title: "Support", icon: LifeBuoy, text: "We stay on after launch to fix, improve and grow your product with you.", gets: "Ongoing help whenever you need it" },
 ];
+const STEP_MS = 6000;
 
 export function HowWeWork() {
-  const rowRef = useRef<HTMLDivElement>(null);
-  const colRef = useRef<HTMLOListElement>(null);
-  const { scrollYProgress: rowProgress } = useScroll({ target: rowRef, offset: ["start 85%", "end 60%"] });
-  const { scrollYProgress: colProgress } = useScroll({ target: colRef, offset: ["start 70%", "end 60%"] });
-  const scaleX = useTransform(rowProgress, [0, 1], [0, 1]);
-  const scaleY = useTransform(colProgress, [0, 1], [0, 1]);
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.4 });
+  const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [userPicked, setUserPicked] = useState(false);
+  const playing = inView && !paused && !userPicked && !reduce;
+  const current = processSteps[step];
+  const Icon = current.icon;
+
+  // Play through the steps on their own until the visitor picks one
+  useEffect(() => {
+    if (!playing) return;
+    const t = setTimeout(() => setStep((s) => (s + 1) % processSteps.length), STEP_MS);
+    return () => clearTimeout(t);
+  }, [playing, step]);
+
+  // Keep the active step visible in the rail on phones (sideways scroll only)
+  const railRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const rail = railRef.current;
+    const tab = rail?.children[step] as HTMLElement | undefined;
+    if (!rail || !tab || rail.scrollWidth <= rail.clientWidth) return;
+    rail.scrollTo({ left: tab.offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
+  }, [step, reduce]);
+
+  const pick = (i: number) => {
+    setUserPicked(true);
+    setStep((i + processSteps.length) % processSteps.length);
+  };
 
   return (
     <Section id="process">
@@ -980,52 +1005,113 @@ export function HowWeWork() {
           <RevealTitle text="Five steps, *no surprises.*" className={`mt-6 ${titleCls}`} />
         </div>
         <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
-          Every project follows the same clear path, so you always know what is happening, what comes next and what you will receive.
+          The same clear path on every project, so you always know what happens next.
         </motion.p>
       </div>
 
-      {/* Desktop: horizontal steps joined by a line that draws as you scroll */}
-      <div ref={rowRef} className="relative mt-20 hidden [--g:32px] lg:block xl:[--g:40px]">
-        <span aria-hidden="true" className="absolute left-0 top-[88px] h-px w-[calc((100%_+_var(--g))*0.8)] bg-border" />
-        <motion.span aria-hidden="true" style={{ scaleX }} className="absolute left-0 top-[88px] h-px w-[calc((100%_+_var(--g))*0.8)] origin-left bg-text-heading" />
+      <div ref={ref} className="mt-14 md:mt-20" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        {/* Step rail: each segment fills while that step is showing */}
+        <div ref={railRef} role="tablist" aria-label="Steps" className="relative -mx-5 flex [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-1 md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0">
+          {processSteps.map((s, i) => {
+            const on = i === step;
+            const done = i < step;
+            return (
+              <button
+                key={s.title}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                aria-controls="process-panel"
+                onClick={() => pick(i)}
+                className="group min-w-[132px] shrink-0 text-left md:min-w-0"
+              >
+                <span className="relative block h-[3px] overflow-hidden rounded-full bg-border-strong">
+                  {on ? (
+                    <motion.span
+                      key={`${step}-${playing}`}
+                      className="absolute inset-y-0 left-0 rounded-full bg-text-heading"
+                      initial={{ width: playing ? "0%" : "100%" }}
+                      animate={{ width: "100%" }}
+                      transition={{ duration: playing ? STEP_MS / 1000 : 0, ease: "linear" }}
+                    />
+                  ) : (
+                    <span className={`absolute inset-0 rounded-full transition-colors duration-300 ${done ? "bg-text-subtle" : "bg-transparent group-hover:bg-text-subtle/40"}`} />
+                  )}
+                </span>
+                <span className="mt-4 flex items-baseline gap-2.5">
+                  <span className={`font-mono text-[12px] tabular-nums transition-colors ${on ? "text-text-heading" : "text-text-subtle"}`}>{pad(i + 1)}</span>
+                  <span
+                    className={`font-display text-[18px] font-medium tracking-[-0.02em] transition-colors md:text-[20px] xl:text-[22px] ${
+                      on ? "text-text-heading" : "text-text-muted group-hover:text-text-heading"
+                    }`}
+                  >
+                    {s.title}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-        <ol className="grid grid-cols-5 gap-[var(--g)]">
-          {processSteps.map((s, i) => (
-            <motion.li key={s.title} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }} className="flex flex-col">
-              <p className="flex h-16 items-end font-display text-[44px] font-medium leading-none tracking-[-0.04em] text-text-subtle tabular-nums xl:text-[56px]">
-                {pad(i + 1)}
-              </p>
-              <div className="relative mt-6 h-px">
-                <span aria-hidden="true" className="absolute -top-[5px] left-0 h-[11px] w-[11px] rounded-full border border-text-heading bg-bg" />
+        {/* The step being shown */}
+        <div id="process-panel" role="tabpanel" aria-live="polite" className="mt-12 md:mt-16">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.4, ease: EASE }}
+              className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-14 lg:gap-24"
+            >
+              {/* Big number with the step icon */}
+              <div className="relative flex items-center gap-6 md:block md:w-[230px] lg:w-[290px]">
+                <span
+                  aria-hidden="true"
+                  className="font-display text-[96px] font-medium leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_var(--color-border-strong)] md:text-[180px] lg:text-[220px]"
+                >
+                  {pad(step + 1)}
+                </span>
+                <span className="flex h-16 w-16 items-center justify-center rounded-full border border-border-strong bg-bg md:absolute md:-bottom-4 md:-right-4 md:h-20 md:w-20">
+                  <Icon className="h-7 w-7 text-text-heading md:h-8 md:w-8" strokeWidth={1.4} />
+                </span>
               </div>
-              <h3 className="mt-10 font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading xl:text-[30px]">{s.title}</h3>
-              <p className="mt-3 flex-1 text-[15px] leading-relaxed text-text-muted">{s.text}</p>
-              <p className="mt-6 flex items-start gap-2 border-t border-border pt-4 text-[14px] leading-snug text-text">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
-                {s.gets}
-              </p>
-            </motion.li>
-          ))}
-        </ol>
-      </div>
 
-      {/* Phones and tablets: vertical steps */}
-      <ol ref={colRef} className="relative mt-14 pl-10 md:mt-20 md:pl-14 lg:hidden">
-        <span aria-hidden="true" className="absolute bottom-2 left-[5px] top-2 w-px bg-border" />
-        <motion.span aria-hidden="true" style={{ scaleY }} className="absolute bottom-2 left-[5px] top-2 w-px origin-top bg-text-heading" />
-        {processSteps.map((s, i) => (
-          <motion.li key={s.title} {...reveal} className="relative pb-12 last:pb-0">
-            <span aria-hidden="true" className="absolute -left-10 top-2 h-[11px] w-[11px] rounded-full border border-text-heading bg-bg md:-left-14" />
-            <p className="font-mono text-[13px] tabular-nums text-text-subtle">Step {pad(i + 1)}</p>
-            <h3 className="mt-2 font-display text-[28px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[34px]">{s.title}</h3>
-            <p className="mt-2 max-w-[520px] text-base leading-relaxed text-text-muted">{s.text}</p>
-            <p className="mt-4 flex items-start gap-2 text-[15px] text-text">
-              <Check className="mt-1 h-4 w-4 shrink-0 text-text-heading" strokeWidth={2} />
-              {s.gets}
-            </p>
-          </motion.li>
-        ))}
-      </ol>
+              <div className="max-w-[640px]">
+                <p className="font-mono text-[13px] tabular-nums text-text-subtle">
+                  Step {step + 1} of {processSteps.length}
+                </p>
+                <h3 className="mt-3 font-display text-[clamp(36px,4.2vw,60px)] font-medium leading-[1] tracking-[-0.03em] text-text-heading">{current.title}</h3>
+                <p className="mt-5 text-[18px] leading-relaxed text-text md:text-[20px]">{current.text}</p>
+                <p className="mt-8 flex items-center gap-3 border-t border-border pt-6 text-[16px] text-text-heading">
+                  <span className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">You get</span>
+                  <Check className="h-4 w-4 shrink-0" strokeWidth={2} />
+                  {current.gets}
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="mt-10 flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => pick(step - 1)}
+              aria-label="Previous step"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-border-strong text-text-heading transition-[background-color,transform] duration-200 hover:bg-surface active:scale-95"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => pick(step + 1)}
+              aria-label="Next step"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-border-strong text-text-heading transition-[background-color,transform] duration-200 hover:bg-surface active:scale-95"
+            >
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Step one starts here */}
       <motion.div
