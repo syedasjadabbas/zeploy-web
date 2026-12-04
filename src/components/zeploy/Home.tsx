@@ -52,7 +52,14 @@ export function Eyebrow({ children }: { children: React.ReactNode }) {
 /** Heading whose words rise into view one after another. Words wrapped in *asterisks* are set in the muted accent colour. */
 export function RevealTitle({ text, className = "", as = "h2" }: { text: string; className?: string; as?: "h1" | "h2" }) {
   const Tag = motion[as];
-  const words = text.split(" ");
+  // Words between *asterisks* are muted; a marked phrase can span several words.
+  let inside = false;
+  const words = text.split(" ").map((w) => {
+    const marks = (w.match(/\*/g) || []).length;
+    const muted = inside || marks > 0;
+    if (marks % 2 === 1) inside = !inside;
+    return { clean: w.replace(/\*/g, ""), muted };
+  });
   return (
     <Tag
       className={className}
@@ -61,9 +68,7 @@ export function RevealTitle({ text, className = "", as = "h2" }: { text: string;
       viewport={{ once: true, margin: "-60px" }}
       transition={{ staggerChildren: 0.06 }}
     >
-      {words.map((w, i) => {
-        const italic = w.includes("*");
-        const clean = w.replace(/\*/g, "");
+      {words.map(({ clean, muted: italic }, i) => {
         return (
           <span key={i} className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
             <motion.span
@@ -709,34 +714,49 @@ export function Work() {
 }
 
 /* ---------- SERVICES ---------- */
-// Written for readers without a technical background: one short line and an everyday example each.
+// One clear sentence per service, written for readers without a technical background.
 const services = [
-  { slug: "web-development", name: "Websites & web apps", line: "Websites and online tools for your business.", example: "Booking systems, customer portals", icon: AppWindow },
-  { slug: "mobile-development", name: "Mobile apps", line: "One app that works on iPhone and Android.", example: "Delivery, booking and loyalty apps", icon: Smartphone },
-  { slug: "saas-development", name: "Subscription software", line: "Online software people sign up and pay for monthly.", example: "Member platforms, SaaS products", icon: Layers },
-  { slug: "ai-solutions", name: "AI & automation", line: "Let AI handle repetitive work for your team.", example: "Answering questions, sorting paperwork", icon: BrainCircuit },
-  { slug: "cloud-solutions", name: "Hosting & cloud", line: "Keep your app online, secure and fast.", example: "Apps that must never go down", icon: Cloud },
-  { slug: "startup-mvp", name: "Your first version", line: "Test your idea with a working app in 6 to 10 weeks.", example: "Founders with a new idea", icon: Rocket },
+  { slug: "web-development", name: "Websites & Web Apps", line: "Fast, secure websites and online tools built around how your business works.", icon: AppWindow },
+  { slug: "mobile-development", name: "Mobile Apps", line: "One app for iPhone and Android that your customers will enjoy using.", icon: Smartphone },
+  { slug: "saas-development", name: "Subscription Software", line: "Software your customers sign up for and pay for every month.", icon: Layers },
+  { slug: "ai-solutions", name: "AI & Automation", line: "Smart assistants that take repetitive work off your team's hands.", icon: BrainCircuit },
+  { slug: "cloud-solutions", name: "Cloud & Hosting", line: "Keeping your product online, secure and fast, around the clock.", icon: Cloud },
+  { slug: "startup-mvp", name: "Your First Product", line: "A working first version of your idea, ready to test with real customers.", icon: Rocket },
 ];
 type ServiceItem = (typeof services)[number];
 
-function ServiceCell({ s, i }: { s: ServiceItem; i: number }) {
+function ServiceRow({ s, i }: { s: ServiceItem; i: number }) {
   const Icon = s.icon;
   return (
-    <motion.li {...reveal} transition={{ ...reveal.transition, delay: (i % 3) * 0.08 }} className="border-t border-border-strong">
+    <motion.li {...reveal} transition={{ ...reveal.transition, delay: i * 0.05 }} className="border-b border-border">
       <Link
         to="/services/$slug"
         params={{ slug: s.slug }}
         onClick={() => trackGAEvent("service_click", { button_text: s.name, page: `/services/${s.slug}` })}
-        className="group flex h-full flex-col pt-7"
+        className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 py-8 md:grid-cols-[72px_minmax(0,1.1fr)_minmax(0,1fr)_auto] md:gap-x-10 md:py-10"
       >
-        <div className="flex items-center justify-between">
-          <Icon className="h-7 w-7 text-text-heading transition-transform duration-500 group-hover:-translate-y-1" strokeWidth={1.4} />
-          <ArrowRight className="h-5 w-5 text-text-subtle transition-[color,transform] duration-300 group-hover:translate-x-1 group-hover:text-text-heading" />
-        </div>
-        <h3 className="mt-6 font-display text-[26px] font-medium leading-[1.1] tracking-[-0.03em] text-text-heading md:text-[28px] xl:text-[30px]">{s.name}</h3>
-        <p className="mt-2 text-[16px] leading-relaxed text-text">{s.line}</p>
-        <p className="mt-3 text-[14px] text-text-subtle">For example: {s.example}</p>
+        {/* soft wash that sweeps in on hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -left-5 -right-5 origin-left scale-x-0 rounded-2xl bg-gradient-to-r from-surface/80 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 md:-left-8 md:-right-8"
+        />
+
+        <span className="relative hidden font-mono text-[13px] tabular-nums text-text-subtle md:block">{pad(i + 1)}</span>
+
+        <span className="relative col-start-1 row-start-1 flex items-center gap-4 md:col-start-2">
+          <Icon className="h-6 w-6 shrink-0 text-text-subtle transition-colors duration-500 group-hover:text-text-heading md:h-7 md:w-7" strokeWidth={1.4} />
+          <span className="font-display text-[clamp(26px,3vw,44px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2">
+            {s.name}
+          </span>
+        </span>
+
+        <span className="relative col-span-2 col-start-1 row-start-2 max-w-[440px] text-[16px] leading-relaxed text-text-muted transition-colors duration-500 group-hover:text-text md:col-span-1 md:col-start-3 md:row-start-1">
+          {s.line}
+        </span>
+
+        <span className="relative col-start-2 row-start-1 flex h-12 w-12 items-center justify-center rounded-full border border-border-strong text-text-heading transition-[background-color,border-color,color,transform] duration-500 group-hover:border-text-heading group-hover:bg-text-heading group-hover:text-on-primary md:col-start-4 md:h-14 md:w-14">
+          <ArrowUpRight className="h-5 w-5 transition-transform duration-500 group-hover:rotate-45" />
+        </span>
       </Link>
     </motion.li>
   );
@@ -751,30 +771,20 @@ export function Services() {
           <RevealTitle text="What we can *build for you.*" className={`mt-6 ${titleCls}`} />
         </div>
         <motion.p {...reveal} className="max-w-[440px] text-base leading-relaxed text-text-muted lg:justify-self-end">
-          Tap any service to learn more, or just tell us your problem.
+          Everything you need to plan, build and run your software, with one team from start to finish.
         </motion.p>
       </div>
 
-      <ul className="mt-14 grid gap-x-12 gap-y-12 sm:grid-cols-2 md:mt-16 xl:grid-cols-3">
+      <ul className="mt-14 border-t border-border-strong md:mt-20">
         {services.map((s, i) => (
-          <ServiceCell key={s.slug} s={s} i={i} />
+          <ServiceRow key={s.slug} s={s} i={i} />
         ))}
       </ul>
 
-      <motion.div {...reveal} className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[15px] text-text-muted">Not sure which one you need? We will help you choose.</p>
-        <a
-          href="#contact"
-          onClick={(e) => {
-            const el = document.getElementById("contact");
-            if (!el) return;
-            e.preventDefault();
-            window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" });
-            trackGAEvent("contact_click", { button_text: "Services not sure" });
-          }}
-          className={btnSecondary}
-        >
-          Talk to the team <ArrowRight className="h-4 w-4" />
+      <motion.div {...reveal} className="mt-12 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between md:mt-14">
+        <p className="text-[16px] text-text-muted">Not sure which service you need? We will help you choose.</p>
+        <a href="#contact" onClick={(e) => scrollToContact(e, "Services not sure")} className={`${btnSecondary} self-start sm:self-auto`}>
+          Talk to us <ArrowRight className="h-4 w-4" />
         </a>
       </motion.div>
     </Section>
