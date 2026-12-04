@@ -6,18 +6,13 @@ import { Hero, Work, Services, Industries, HowWeWork, Team, MorePages, Contact, 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Zeploy Tech | Software Engineering Studio" },
-      {
-        name: "description",
-        content:
-          "Zeploy Tech is a software engineering studio building web platforms, mobile apps, SaaS products, AI systems and cloud infrastructure for growing businesses.",
-      },
-      { property: "og:title", content: "Zeploy Tech | Software Engineering Studio" },
-      {
-        property: "og:description",
-        content: "Web platforms, mobile apps and AI systems, engineered to last.",
-      },
+      { title: "Zeploy Tech | Software Studio for Web, Mobile & AI" },
+      { name: "description", content: "Zeploy Tech builds websites, mobile apps, AI tools and cloud software for growing businesses, with one team from first idea to launch and beyond." },
+      { property: "og:title", content: "Zeploy Tech | Software Studio for Web, Mobile & AI" },
+      { property: "og:description", content: "Websites, mobile apps, AI and cloud, built by one team from start to finish." },
       { property: "og:url", content: "https://www.zeploy.tech" },
+      { name: "twitter:title", content: "Zeploy Tech | Software Studio for Web, Mobile & AI" },
+      { name: "twitter:description", content: "Websites, mobile apps, AI and cloud, built by one team from start to finish." },
     ],
     links: [{ rel: "canonical", href: "https://www.zeploy.tech" }],
   }),
