@@ -134,32 +134,80 @@ export function CountUp({ value, delay = 0 }: { value: string; delay?: number })
   const target = match ? Number(match[1]) : 0;
   const suffix = match ? match[2] : "";
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduce = useReducedMotion();
 
+  // The real number is in the page by default, so it is never stuck at 0.
+  // The count-up only plays when the number is actually on screen.
   useEffect(() => {
     const el = ref.current;
-    if (!el || !match) return;
-    if (reduce) {
-      el.textContent = String(target);
-      return;
+    if (!el || !match || reduce) return;
+
+    const onScreen = () => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < window.innerHeight;
+    };
+    el.textContent = "0";
+    let controls: ReturnType<typeof animate> | null = null;
+    let started = false;
+
+    const start = () => {
+      if (started) return;
+      started = true;
+      cleanup();
+      controls = animate(0, target, {
+        duration: 1.8,
+        delay,
+        ease: [0.16, 1, 0.3, 1],
+        onUpdate: (v) => {
+          el.textContent = String(Math.round(v));
+        },
+        onComplete: () => {
+          el.textContent = String(target);
+        },
+      });
+      // Safety net: whatever happens to the animation, end on the real number.
+      fallback = window.setTimeout(() => {
+        el.textContent = String(target);
+      }, delay * 1000 + 2600);
+    };
+
+    let fallback = 0;
+    let io: IntersectionObserver | null = null;
+    const onScroll = () => onScreen() && start();
+    // Wait until images have loaded, so the position check is accurate.
+    let begun = false;
+    const begin = () => {
+      if (started || begun) return;
+      begun = true;
+      io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && start(), { rootMargin: "0px 0px -40px 0px" });
+      io.observe(el);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      if (onScreen()) start();
+    };
+    function cleanup() {
+      io?.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("load", begin);
     }
-    if (!inView) return;
-    const controls = animate(0, target, {
-      duration: 1.8,
-      delay,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => {
-        el.textContent = String(Math.round(v));
-      },
-    });
-    return () => controls.stop();
-  }, [inView, reduce, target, delay]);
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
+    const backstop = window.setTimeout(begin, 3000);
+
+    return () => {
+      cleanup();
+      controls?.stop();
+      window.clearTimeout(fallback);
+      window.clearTimeout(backstop);
+      el.textContent = String(target);
+    };
+  }, [reduce, target, delay]);
 
   if (!match) return <>{value}</>;
   return (
     <span aria-label={value}>
-      <span ref={ref} aria-hidden="true">0</span>
+      <span ref={ref} aria-hidden="true">
+        {target}
+      </span>
       <span aria-hidden="true">{suffix}</span>
     </span>
   );

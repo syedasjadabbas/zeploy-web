@@ -10,11 +10,11 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Zeploy Tech builds websites, mobile apps, AI tools and cloud software for growing businesses, with one team from first idea to launch and beyond." },
       { property: "og:title", content: "Zeploy Tech | Software Studio for Web, Mobile & AI" },
       { property: "og:description", content: "Websites, mobile apps, AI and cloud, built by one team from start to finish." },
-      { property: "og:url", content: "https://www.zeploy.tech" },
+      { property: "og:url", content: "https://www.zeploy.tech/" },
       { name: "twitter:title", content: "Zeploy Tech | Software Studio for Web, Mobile & AI" },
       { name: "twitter:description", content: "Websites, mobile apps, AI and cloud, built by one team from start to finish." },
     ],
-    links: [{ rel: "canonical", href: "https://www.zeploy.tech" }],
+    links: [{ rel: "canonical", href: "https://www.zeploy.tech/" }],
   }),
   component: Index,
 });

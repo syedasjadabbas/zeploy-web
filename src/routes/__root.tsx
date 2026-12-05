@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Zeploy Tech" },
       { property: "og:locale", content: "en_US" },
-      { property: "og:url", content: "https://www.zeploy.tech" },
+      { property: "og:url", content: "https://www.zeploy.tech/" },
       { property: "og:title", content: "Zeploy Tech | Software Studio for Web, Mobile & AI" },
       { property: "og:description", content: "Websites, mobile apps, AI and cloud, built by one team from start to finish." },
       { property: "og:image", content: "https://www.zeploy.tech/og-image.jpg" },
