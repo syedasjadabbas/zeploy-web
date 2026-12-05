@@ -23,7 +23,7 @@ const founders: { name: string; role: string; image: string; transform: string; 
     ],
   },
   {
-    name: "Rana Asad Ur Rehman",
+    name: "Rana Asad ur Rahman",
     role: "Co-Founder & Full Stack Developer",
     image: imgAsad,
     transform: "none",

@@ -14,7 +14,7 @@ Direct Contacts: zeploytech@gmail.com, WhatsApp/Phone +923033236878 (direct engi
 
 TEAM:
 1. Syed Asjad Abbas — CEO & Founder | Chief Architect (distributed systems, cloud infrastructure, technical strategy). Links: linkedin.com/in/syed-asjad-abbas, github.com/syedasjadabbas, syedasjadabbas.dev
-2. Rana Asad Ur Rehman — Co-Founder & Full Stack Developer (backend architecture, high-throughput APIs, database systems). Links: linkedin.com/in/rana-asad-ur-rahman-0a2457339, github.com/asad-rana306, ranaasad.dev
+2. Rana Asad ur Rahman — Co-Founder & Full Stack Developer (backend architecture, high-throughput APIs, database systems). Links: linkedin.com/in/rana-asad-ur-rahman-0a2457339, github.com/asad-rana306, ranaasad.dev
 3. Ahsan Rashid — CTO & AI Automation Engineer (intelligent workflows, autonomous agent orchestration, LLM infrastructure)
 4. Hassan Kazmi — Managing Partner · Data & Intelligence Lead (enterprise data systems, analytical strategy)
 

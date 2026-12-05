@@ -84,7 +84,7 @@ zeploy-web/
 ## 👥 The Team
 
 * **Syed Asjad Abbas** — *CEO & Founder*
-* **Rana Asad Ur Rehman** — *Co-Founder & Full Stack Developer*
+* **Rana Asad ur Rahman** — *Co-Founder & Full Stack Developer*
 * **Ahsan Rashid** — *CTO & AI Automation Engineer*
 * **Hassan Kazmi** — *Managing Partner · Data & Intelligence Lead*
 
