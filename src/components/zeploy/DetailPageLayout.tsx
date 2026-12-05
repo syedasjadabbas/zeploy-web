@@ -38,7 +38,7 @@ function Block({ eyebrow, title, children }: { eyebrow: string; title?: string; 
         <motion.div {...reveal} className="mb-10 md:mb-14">
           <Eyebrow>{eyebrow}</Eyebrow>
           {title && (
-            <RevealTitle text={title} className="mt-6 max-w-[860px] font-display font-medium tracking-[-0.03em] text-[clamp(34px,4.2vw,56px)] leading-[1.02] text-text-heading" />
+            <RevealTitle text={title} className="mt-6 max-w-[860px] font-display font-medium tracking-[-0.03em] text-[clamp(29px,3.4vw,45px)] leading-[1.02] text-text-heading" />
           )}
         </motion.div>
         {children}
@@ -57,7 +57,7 @@ function NumberedRows({ rows }: { rows: { title: string; body?: string }[] }) {
           className="grid grid-cols-[40px_minmax(0,1fr)] md:grid-cols-[80px_minmax(0,1fr)_minmax(0,1fr)] gap-x-6 gap-y-2 border-b border-border py-7"
         >
           <span className="font-mono text-[13px] text-text-subtle">{String(i + 1).padStart(2, "0")}</span>
-          <h3 className="font-display font-medium tracking-[-0.03em] text-[28px] md:text-[32px] leading-[1.1] text-text-heading">{r.title}</h3>
+          <h3 className="font-display font-medium tracking-[-0.03em] text-[24px] md:text-[28px] leading-[1.1] text-text-heading">{r.title}</h3>
           {r.body && <p className="col-start-2 md:col-start-auto text-[15px] md:text-base leading-relaxed text-text-muted">{r.body}</p>}
         </motion.div>
       ))}
@@ -115,10 +115,10 @@ export function DetailPageLayout({
           </nav>
           <div className="mt-10">
             <Eyebrow>{category === "Service" ? "Service" : "Industry"}</Eyebrow>
-            <h1 className="mt-8 max-w-[980px] font-display font-medium tracking-[-0.03em] text-[clamp(42px,6.8vw,96px)] leading-[0.98] text-text-heading">
+            <h1 className="mt-8 max-w-[980px] font-display font-medium tracking-[-0.03em] text-[clamp(36px,5.6vw,77px)] leading-[0.98] text-text-heading">
               <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]"><span className="rise" style={{ animationDelay: "0.1s" }}>{title}</span></span>
             </h1>
-            <p className="mt-8 max-w-[620px] text-lg md:text-xl leading-relaxed text-text-muted">{tagline}</p>
+            <p className="mt-8 max-w-[620px] text-[17px] md:text-lg leading-relaxed text-text-muted">{tagline}</p>
             <div className="mt-10 flex flex-wrap gap-4">
               <a
                 href="#contact"
@@ -155,7 +155,7 @@ export function DetailPageLayout({
 
       {/* OVERVIEW + PROBLEMS */}
       <Block eyebrow="Overview" title={problemsOrChallengesTitle}>
-        <motion.p {...reveal} className="mb-14 max-w-[760px] text-lg md:text-xl leading-relaxed text-text-muted">
+        <motion.p {...reveal} className="mb-14 max-w-[760px] text-[17px] md:text-lg leading-relaxed text-text-muted">
           {overview}
         </motion.p>
         <NumberedRows rows={problemsOrChallenges.map((p) => ({ title: p.heading, body: p.body }))} />
@@ -165,7 +165,7 @@ export function DetailPageLayout({
       <Block eyebrow="Deliverables" title={deliverablesOrSolutionsTitle}>
         <ul className="grid gap-x-10 border-t border-border md:grid-cols-2">
           {deliverablesOrSolutions.map((item) => (
-            <li key={item} className="border-b border-border py-5 font-display font-medium tracking-[-0.03em] text-[22px] md:text-[24px] text-text-heading">
+            <li key={item} className="border-b border-border py-5 font-display font-medium tracking-[-0.03em] text-[20px] md:text-[21px] text-text-heading">
               {item}
             </li>
           ))}
@@ -175,7 +175,7 @@ export function DetailPageLayout({
           <div className="mt-16 grid gap-10 md:grid-cols-3">
             {structuredCaps.map((cap) => (
               <motion.div key={cap.label} {...reveal}>
-                <h3 className="border-t border-text-heading pt-5 font-display font-medium tracking-[-0.03em] text-[26px] text-text-heading">{cap.label}</h3>
+                <h3 className="border-t border-text-heading pt-5 font-display font-medium tracking-[-0.03em] text-[22px] text-text-heading">{cap.label}</h3>
                 <ul className="mt-4 space-y-2.5">
                   {cap.items.map((it) => (
                     <li key={it} className="text-[15px] text-text-muted">{it}</li>
@@ -230,7 +230,7 @@ export function DetailPageLayout({
           <div className="grid gap-x-8 border-t border-border sm:grid-cols-2 lg:grid-cols-3">
             {relatedProjects.map((p) => (
               <div key={p.name} className="border-b border-border py-6">
-                <h3 className="font-display font-medium tracking-[-0.03em] text-[28px] text-text-heading">{p.name}</h3>
+                <h3 className="font-display font-medium tracking-[-0.03em] text-[24px] text-text-heading">{p.name}</h3>
                 <p className="mt-1.5 text-[15px] text-text-muted">{p.kind}</p>
               </div>
             ))}
@@ -255,7 +255,7 @@ export function DetailPageLayout({
                     aria-expanded={open}
                     className="flex w-full items-start justify-between gap-6 py-6 text-left"
                   >
-                    <span className="font-display font-medium tracking-[-0.03em] text-[24px] md:text-[28px] leading-snug text-text-heading">{item.q}</span>
+                    <span className="font-display font-medium tracking-[-0.03em] text-[21px] md:text-[24px] leading-snug text-text-heading">{item.q}</span>
                     {open ? <Minus className="mt-1 h-5 w-5 shrink-0 text-text-subtle" /> : <Plus className="mt-1 h-5 w-5 shrink-0 text-text-subtle" />}
                   </button>
                   {open && <p className="pb-6 pr-10 text-base leading-relaxed text-text-muted">{item.a}</p>}

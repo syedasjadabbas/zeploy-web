@@ -61,8 +61,8 @@ function ProcessTimeline() {
           >
             {String(i + 1).padStart(2, "0")}
           </span>
-          <h3 className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[32px]">{p.k}</h3>
-          <p className="mt-2 max-w-[560px] text-base leading-relaxed text-text-muted md:text-[17px]">{p.d}</p>
+          <h3 className="font-display text-[22px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[28px]">{p.k}</h3>
+          <p className="mt-2 max-w-[560px] text-base leading-relaxed text-text-muted md:text-[16px]">{p.d}</p>
         </motion.li>
       ))}
     </ol>
@@ -81,7 +81,7 @@ function ReliabilityPage() {
         <ul className="grid gap-x-10 gap-y-14 sm:grid-cols-2 xl:grid-cols-4">
           {figures.map((f, i) => (
             <motion.li key={f.label} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }} className="border-t border-border-strong pt-7">
-              <p className="font-display text-[clamp(44px,5vw,72px)] font-medium leading-none tracking-[-0.04em] text-text-heading tabular-nums">
+              <p className="font-display text-[clamp(38px,4.1vw,58px)] font-medium leading-none tracking-[-0.04em] text-text-heading tabular-nums">
                 <CountUp value={f.value} />
               </p>
               <h3 className="mt-5 text-[15px] font-medium text-text-heading">{f.label}</h3>
@@ -132,7 +132,7 @@ function ReliabilityPage() {
                   <Icon className="h-7 w-7 text-text-heading transition-transform duration-500 group-hover:-translate-y-1" strokeWidth={1.4} />
                   <span className="font-mono text-[12px] tabular-nums text-text-subtle">{String(i + 1).padStart(2, "0")}</span>
                 </div>
-                <h3 className="mt-8 font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[26px]">{p.title}</h3>
+                <h3 className="mt-8 font-display text-[21px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[22px]">{p.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-text-muted">{p.desc}</p>
               </motion.li>
             );

@@ -35,9 +35,9 @@ export function PageShell({
             <RevealTitle
               as="h1"
               text={title}
-              className="mt-6 max-w-[1100px] font-display text-[clamp(40px,6.2vw,88px)] font-medium leading-[1.02] tracking-[-0.03em] text-text-heading"
+              className="mt-6 max-w-[1100px] font-display text-[clamp(34px,5.1vw,70px)] font-medium leading-[1.02] tracking-[-0.03em] text-text-heading"
             />
-            {intro && <p className="mt-8 max-w-[620px] text-lg leading-relaxed text-text-muted md:text-xl">{intro}</p>}
+            {intro && <p className="mt-8 max-w-[620px] text-[17px] leading-relaxed text-text-muted md:text-lg">{intro}</p>}
           </div>
         </Wrap>
       </section>

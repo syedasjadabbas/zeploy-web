@@ -398,7 +398,7 @@ export default function Nav() {
                   goTo(e, l.id);
                   trackLink(l.id, l.label);
                 }}
-                className="flex items-center justify-between border-b border-border py-4 font-display text-[32px] font-medium leading-tight tracking-[-0.03em] text-text-heading"
+                className="flex items-center justify-between border-b border-border py-4 font-display text-[28px] font-medium leading-tight tracking-[-0.03em] text-text-heading"
               >
                 {l.label}
               </a>
@@ -414,7 +414,7 @@ export default function Nav() {
                   setMobileOpen(false);
                   trackGAEvent("page_link_click", { button_text: `${p.label} Mobile Nav`, page: p.to });
                 }}
-                className="border-b border-border py-3 text-[18px] text-text-heading"
+                className="border-b border-border py-3 text-[17px] text-text-heading"
               >
                 {p.label}
               </Link>

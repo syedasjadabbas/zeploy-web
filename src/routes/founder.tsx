@@ -107,7 +107,7 @@ function FounderPage() {
               />
               <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/80 to-transparent" />
               <figcaption className="absolute inset-x-0 bottom-0 p-6">
-                <span className="block font-display text-[24px] font-medium tracking-[-0.02em] text-text-heading">{ceo.name}</span>
+                <span className="block font-display text-[21px] font-medium tracking-[-0.02em] text-text-heading">{ceo.name}</span>
                 <span className="mt-1 block text-sm text-text-muted">{ceo.role}, Zeploy Tech</span>
               </figcaption>
             </div>
@@ -119,16 +119,16 @@ function FounderPage() {
               “
             </span>
             <blockquote className="mt-4">
-              <p className="font-display text-[clamp(26px,3.6vw,50px)] font-medium leading-[1.2] tracking-[-0.02em] text-text-heading">
+              <p className="font-display text-[clamp(22px,3vw,40px)] font-medium leading-[1.2] tracking-[-0.02em] text-text-heading">
                 At Zeploy, our goal is simple: build software that solves real business problems.
               </p>
-              <p className="mt-6 max-w-[620px] text-lg leading-relaxed text-text-muted md:text-xl">
+              <p className="mt-6 max-w-[620px] text-[17px] leading-relaxed text-text-muted md:text-lg">
                 We focus on scalable systems, modern technology, and long-term value for every client we work with.
               </p>
             </blockquote>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-border pt-6">
               <div>
-                <p className="font-display text-[20px] font-medium tracking-[-0.02em] text-text-heading">{ceo.name}</p>
+                <p className="font-display text-[18px] font-medium tracking-[-0.02em] text-text-heading">{ceo.name}</p>
                 <p className="mt-1 text-sm text-text-subtle">{ceo.role}</p>
               </div>
               <ProfileLinks name={ceo.name} links={ceo.links} />
@@ -162,7 +162,7 @@ function FounderPage() {
                   <Icon className="h-7 w-7 text-text-heading transition-transform duration-500 group-hover:-translate-y-1" strokeWidth={1.4} />
                   <span className="font-mono text-[12px] tabular-nums text-text-subtle">{String(i + 1).padStart(2, "0")}</span>
                 </div>
-                <h3 className="mt-10 font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-text-heading">{p.title}</h3>
+                <h3 className="mt-10 font-display text-[21px] font-medium leading-tight tracking-[-0.02em] text-text-heading">{p.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-text-muted">{p.text}</p>
               </motion.li>
             );
@@ -192,7 +192,7 @@ function FounderPage() {
               </div>
               <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h3 className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[30px]">{f.name}</h3>
+                  <h3 className="font-display text-[22px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[26px]">{f.name}</h3>
                   <p className="mt-1 text-sm text-text-muted">{f.role}</p>
                 </div>
                 <ProfileLinks name={f.name} links={f.links} />
@@ -208,7 +208,7 @@ function FounderPage() {
           {stats.map((s) => (
             <motion.div key={s.label} {...reveal} className="flex flex-col-reverse border-t border-border-strong pt-6">
               <dt className="mt-2 text-[13px] text-text-subtle md:text-sm">{s.label}</dt>
-              <dd className="font-display text-[clamp(34px,5vw,72px)] font-medium leading-none tracking-[-0.03em] text-text-heading tabular-nums">
+              <dd className="font-display text-[clamp(29px,4.1vw,58px)] font-medium leading-none tracking-[-0.03em] text-text-heading tabular-nums">
                 <CountUp value={s.value} />
               </dd>
             </motion.div>

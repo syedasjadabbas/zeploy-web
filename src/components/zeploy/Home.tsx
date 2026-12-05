@@ -85,7 +85,7 @@ export function RevealTitle({ text, className = "", as = "h2" }: { text: string;
   );
 }
 
-export const titleCls = "font-display font-medium tracking-[-0.03em] text-[clamp(36px,5.4vw,76px)] leading-[1] text-text-heading";
+export const titleCls = "font-display font-medium tracking-[-0.03em] text-[clamp(31px,4.4vw,61px)] leading-[1] text-text-heading";
 
 /** Card that follows the pointer in 3D. */
 function HoverTilt({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -182,7 +182,7 @@ export function Hero() {
           <div className="fade-in" style={{ animationDelay: "0.1s" }}>
             <Eyebrow>Software engineering studio</Eyebrow>
           </div>
-          <h1 className="mt-8 font-display font-medium tracking-[-0.03em] text-[clamp(40px,7.2vw,120px)] leading-[1.02] text-text-heading desk:text-[116px]">
+          <h1 className="mt-8 font-display font-medium tracking-[-0.03em] text-[clamp(34px,5.9vw,96px)] leading-[1.02] text-text-heading desk:text-[100px]">
             {heroLines.map((l, i) => (
               <span key={l.text} className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
                 <span className={`rise ${l.italic ? "text-text-muted" : ""}`} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>
@@ -191,7 +191,7 @@ export function Hero() {
               </span>
             ))}
           </h1>
-          <p className="fade-in mt-8 max-w-[480px] text-lg leading-relaxed text-text-muted md:text-xl desk:text-xl" style={{ animationDelay: "0.6s" }}>
+          <p className="fade-in mt-8 max-w-[480px] text-[17px] leading-relaxed text-text-muted md:text-lg desk:text-lg" style={{ animationDelay: "0.6s" }}>
             Web platforms, mobile apps and AI systems, engineered to last.
           </p>
           <div className="fade-in mt-10 flex flex-wrap gap-4" style={{ animationDelay: "0.75s" }}>
@@ -218,7 +218,7 @@ export function Hero() {
           ].map(([n, lbl]) => (
             <div key={lbl} className="flex flex-col-reverse">
               <dt className="mt-2 text-[13px] text-text-subtle md:text-sm">{lbl}</dt>
-              <dd className="font-display font-medium tracking-[-0.03em] text-[clamp(34px,4.6vw,64px)] leading-none text-text-heading tabular-nums">
+              <dd className="font-display font-medium tracking-[-0.03em] text-[clamp(29px,3.8vw,51px)] leading-none text-text-heading tabular-nums">
                 <CountUp value={n} delay={0.9} />
               </dd>
             </div>
@@ -227,7 +227,7 @@ export function Hero() {
       </Wrap>
 
       <div aria-hidden="true" className="overflow-hidden border-y border-border py-6 md:py-8">
-        <div className="marquee flex w-max gap-12 whitespace-nowrap font-display font-medium tracking-[-0.03em] text-[clamp(26px,3.2vw,44px)] text-text-muted">
+        <div className="marquee flex w-max gap-12 whitespace-nowrap font-display font-medium tracking-[-0.03em] text-[clamp(22px,2.6vw,35px)] text-text-muted">
           {[...marqueeItems, ...marqueeItems].map((m, i) => (
             <span key={i} className="flex items-center gap-12">
               {m}
@@ -362,10 +362,10 @@ function ProjectDialog({
               <div ref={infoRef} className={`flex flex-col lg:order-1 lg:min-h-0 lg:overflow-y-auto ${thinScroll}`}>
                 <motion.div key={item.name} {...fade} className="flex-1 px-5 py-8 sm:px-8 md:py-10 xl:px-12">
                   <span className="inline-flex items-center rounded-full border border-border-strong px-3 py-1 text-[12px] text-text-muted">{item.industry}</span>
-                  <DialogTitle className="mt-5 font-display text-[40px] font-medium leading-[0.98] tracking-[-0.04em] text-text-heading md:text-[52px]">
+                  <DialogTitle className="mt-5 font-display text-[34px] font-medium leading-[0.98] tracking-[-0.04em] text-text-heading md:text-[45px]">
                     {item.name}
                   </DialogTitle>
-                  <p className="mt-3 text-[17px] text-text-muted">{item.kind}</p>
+                  <p className="mt-3 text-[16px] text-text-muted">{item.kind}</p>
                   {d && <DialogDescription className="mt-6 text-[15px] leading-relaxed text-text md:text-[16px]">{d.desc}</DialogDescription>}
 
                   {d?.outcomes && d.outcomes.length > 0 && (
@@ -374,7 +374,7 @@ function ProjectDialog({
                         const { figure, text } = splitOutcome(o);
                         return (
                           <div key={o} className={`border-t border-border-strong pt-4 ${figure ? "" : "col-span-2"}`}>
-                            {figure && <p className="font-display text-[36px] font-medium leading-none tracking-[-0.04em] text-text-heading">{figure}</p>}
+                            {figure && <p className="font-display text-[31px] font-medium leading-none tracking-[-0.04em] text-text-heading">{figure}</p>}
                             <p className={figure ? "mt-2 text-[13px] leading-snug text-text-muted" : "text-[15px] leading-snug text-text-heading"}>{text}</p>
                           </div>
                         );
@@ -428,7 +428,7 @@ function ProjectDialog({
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[11px] uppercase tracking-[0.2em] text-text-subtle">Next project</span>
-                      <span className="mt-1 block truncate font-display text-[20px] font-medium tracking-[-0.02em] text-text-heading">{next.name}</span>
+                      <span className="mt-1 block truncate font-display text-[18px] font-medium tracking-[-0.02em] text-text-heading">{next.name}</span>
                     </span>
                     <ArrowRight className="h-5 w-5 shrink-0 text-text-heading transition-transform duration-300 group-hover:translate-x-1" />
                   </button>
@@ -527,7 +527,7 @@ export function Work() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Eyebrow>Selected work</Eyebrow>
-            <RevealTitle text="Products we have *shipped.*" className="mt-4 font-display text-[clamp(34px,3.6vw,56px)] font-medium leading-[1] tracking-[-0.03em] text-text-heading" />
+            <RevealTitle text="Products we have *shipped.*" className="mt-4 font-display text-[clamp(29px,3vw,45px)] font-medium leading-[1] tracking-[-0.03em] text-text-heading" />
           </div>
           <div role="group" aria-label="Filter projects" className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0 lg:justify-end">
             {FILTERS.map((f) => (
@@ -653,7 +653,7 @@ export function Work() {
                   <span aria-hidden="true">·</span>
                   <span>{current.industry}</span>
                 </p>
-                <h3 className="mt-1 whitespace-nowrap font-display text-[clamp(28px,2.6vw,40px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading">
+                <h3 className="mt-1 whitespace-nowrap font-display text-[clamp(24px,2.1vw,32px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading">
                   {current.name}
                 </h3>
               </div>
@@ -745,7 +745,7 @@ function ServiceRow({ s, i }: { s: ServiceItem; i: number }) {
 
         <span className="relative col-start-1 row-start-1 flex items-center gap-4 md:col-start-2">
           <Icon className="h-6 w-6 shrink-0 text-text-subtle transition-colors duration-500 group-hover:text-text-heading md:h-7 md:w-7" strokeWidth={1.4} />
-          <span className="font-display text-[clamp(26px,3vw,44px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2">
+          <span className="font-display text-[clamp(22px,2.5vw,35px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2">
             {s.name}
           </span>
         </span>
@@ -889,8 +889,8 @@ export function Industries() {
                   {pad(active + 1)} / {pad(industries.length)}
                 </span>
               </div>
-              <h3 className="mt-7 font-display text-[clamp(34px,4vw,52px)] font-medium leading-[1.02] tracking-[-0.03em] text-text-heading">{current.name}</h3>
-              <p className="mt-3 max-w-[460px] text-[18px] leading-relaxed text-text">{current.line}</p>
+              <h3 className="mt-7 font-display text-[clamp(29px,3.3vw,42px)] font-medium leading-[1.02] tracking-[-0.03em] text-text-heading">{current.name}</h3>
+              <p className="mt-3 max-w-[460px] text-[17px] leading-relaxed text-text">{current.line}</p>
 
               <p className="mt-9 text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">We can build</p>
               <ul className="mt-3 border-t border-border">
@@ -934,7 +934,7 @@ export function Industries() {
                             />
                           </span>
                           <span className="mt-4 flex items-baseline justify-between gap-3">
-                            <span className="font-display text-[20px] font-medium tracking-[-0.02em] text-text-heading">{p.name}</span>
+                            <span className="font-display text-[18px] font-medium tracking-[-0.02em] text-text-heading">{p.name}</span>
                             <ArrowUpRight className="h-4 w-4 shrink-0 text-text-subtle transition-[color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text-heading" />
                           </span>
                           <span className="mt-1 block text-[14px] text-text-muted">{p.kind}</span>
@@ -945,7 +945,7 @@ export function Industries() {
                 </>
               ) : (
                 <div className="flex h-full flex-col justify-center border-l border-border pl-8 lg:pl-12">
-                  <p className="font-display text-[clamp(24px,2.4vw,32px)] font-medium leading-[1.2] tracking-[-0.02em] text-text-heading">
+                  <p className="font-display text-[clamp(21px,2vw,26px)] font-medium leading-[1.2] tracking-[-0.02em] text-text-heading">
                     No {current.name.toLowerCase()} project in our portfolio yet. <span className="text-text-muted">The same building blocks still apply.</span>
                   </p>
                   <p className="mt-4 max-w-[440px] text-[16px] leading-relaxed text-text-muted">
@@ -1051,7 +1051,7 @@ export function HowWeWork() {
                 <span className="mt-4 flex items-baseline gap-2.5">
                   <span className={`font-mono text-[12px] tabular-nums transition-colors ${on ? "text-text-heading" : "text-text-subtle"}`}>{pad(i + 1)}</span>
                   <span
-                    className={`font-display text-[18px] font-medium tracking-[-0.02em] transition-colors md:text-[20px] xl:text-[22px] ${
+                    className={`font-display text-[17px] font-medium tracking-[-0.02em] transition-colors md:text-[18px] xl:text-[20px] ${
                       on ? "text-text-heading" : "text-text-muted group-hover:text-text-heading"
                     }`}
                   >
@@ -1091,8 +1091,8 @@ export function HowWeWork() {
                 <p className="font-mono text-[13px] tabular-nums text-text-subtle">
                   Step {step + 1} of {processSteps.length}
                 </p>
-                <h3 className="mt-3 font-display text-[clamp(36px,4.2vw,60px)] font-medium leading-[1] tracking-[-0.03em] text-text-heading">{current.title}</h3>
-                <p className="mt-5 text-[18px] leading-relaxed text-text md:text-[20px]">{current.text}</p>
+                <h3 className="mt-3 font-display text-[clamp(31px,3.4vw,48px)] font-medium leading-[1] tracking-[-0.03em] text-text-heading">{current.title}</h3>
+                <p className="mt-5 text-[17px] leading-relaxed text-text md:text-[18px]">{current.text}</p>
                 <p className="mt-8 flex items-center gap-3 border-t border-border pt-6 text-[16px] text-text-heading">
                   <span className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-subtle">You get</span>
                   <Check className="h-4 w-4 shrink-0" strokeWidth={2} />
@@ -1129,7 +1129,7 @@ export function HowWeWork() {
         className="mt-16 flex flex-col gap-6 border-t border-border-strong pt-10 sm:flex-row sm:items-center sm:justify-between md:mt-20"
       >
         <div>
-          <p className="font-display text-[26px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[32px]">Ready for step one?</p>
+          <p className="font-display text-[22px] font-medium leading-tight tracking-[-0.02em] text-text-heading md:text-[28px]">Ready for step one?</p>
           <p className="mt-2 text-[15px] text-text-muted">Tell us what you are building. The first consultation is free.</p>
         </div>
         <a href="#contact" onClick={(e) => scrollToContact(e, "Process step one")} className={`${btnPrimary} shrink-0`}>
@@ -1226,7 +1226,7 @@ export function Team() {
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/70 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
               />
             </HoverTilt>
-            <h3 className="mt-6 font-display font-medium tracking-[-0.03em] text-[22px] leading-tight text-text-heading sm:text-[26px] md:text-[30px]">{m.name}</h3>
+            <h3 className="mt-6 font-display font-medium tracking-[-0.03em] text-[20px] leading-tight text-text-heading sm:text-[22px] md:text-[26px]">{m.name}</h3>
             <p className="mt-2 text-sm leading-relaxed text-text-muted">{m.role}</p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {m.links.map((l) => {
@@ -1278,7 +1278,7 @@ export function MorePages() {
               className="group flex items-start justify-between gap-6 py-10"
             >
               <span>
-                <span className="block font-display text-[30px] font-medium leading-tight tracking-[-0.03em] text-text-heading transition-transform duration-500 group-hover:translate-x-2 md:text-[40px]">
+                <span className="block font-display text-[26px] font-medium leading-tight tracking-[-0.03em] text-text-heading transition-transform duration-500 group-hover:translate-x-2 md:text-[34px]">
                   {m.title}
                 </span>
                 <span className="mt-3 block max-w-[420px] text-base leading-relaxed text-text-muted">{m.desc}</span>
@@ -1389,7 +1389,7 @@ export function Contact({ projectType = "", title = "Let's talk about *your next
           <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-[-10%] h-[70%] w-[80%] rounded-full bg-[#2F66F0]/25 blur-3xl" />
 
           <div className="relative">
-            <RevealTitle text={title} className="font-display text-[clamp(32px,3.4vw,52px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading" />
+            <RevealTitle text={title} className="font-display text-[clamp(28px,2.8vw,42px)] font-medium leading-[1.05] tracking-[-0.03em] text-text-heading" />
             <p className="mt-5 max-w-[400px] text-[15px] leading-relaxed text-text-muted">
               Whether you have a clear brief or just an idea, tell us about it. A real person from the team will reply and set up a free consultation.
             </p>
@@ -1447,7 +1447,7 @@ export function Contact({ projectType = "", title = "Let's talk about *your next
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-text-heading text-on-primary">
                 <Check className="h-6 w-6" strokeWidth={2.5} />
               </span>
-              <p className="mt-8 font-display text-[36px] font-medium leading-tight tracking-[-0.03em] text-text-heading md:text-[44px]">
+              <p className="mt-8 font-display text-[31px] font-medium leading-tight tracking-[-0.03em] text-text-heading md:text-[38px]">
                 Thank you{sentTo.name ? `, ${sentTo.name}` : ""}.
               </p>
               <p className="mt-4 max-w-[440px] text-[16px] leading-relaxed text-text-muted">
@@ -1627,7 +1627,7 @@ export function Footer() {
             <a
               href={`mailto:${EMAIL}`}
               onClick={() => trackGAEvent("contact_click", { button_text: "Footer email" })}
-              className="group mt-6 inline-flex max-w-full items-center gap-4 font-display text-[30px] font-medium leading-tight tracking-[-0.03em] text-text-heading sm:text-[44px] lg:text-[60px] xl:text-[72px]"
+              className="group mt-6 inline-flex max-w-full items-center gap-4 font-display text-[26px] font-medium leading-tight tracking-[-0.03em] text-text-heading sm:text-[38px] lg:text-[52px] xl:text-[62px]"
             >
               <span className="truncate bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
                 {EMAIL}
@@ -1657,7 +1657,7 @@ export function Footer() {
         <Wrap className="flex flex-col gap-8 py-12 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
           <a href="/" onClick={(e) => goToSection(e, "top")} className="inline-flex shrink-0 items-center gap-3" aria-label="Zeploy Tech home">
             <img src="/logo-mark.webp" alt="" width="36" height="36" className="h-9 w-9 rounded-lg" />
-            <span className="font-display text-[20px] tracking-[-0.02em] text-text-heading">
+            <span className="font-display text-[18px] tracking-[-0.02em] text-text-heading">
               <span className="font-semibold">Zeploy</span> <span className="text-text-muted">Tech</span>
             </span>
           </a>

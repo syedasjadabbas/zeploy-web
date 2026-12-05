@@ -119,12 +119,12 @@ function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean
   return (
     <div className="border-b border-border">
       <button type="button" onClick={onToggle} aria-expanded={open} className="group flex w-full items-center justify-between gap-6 py-6 text-left md:py-7">
-        <span className="font-display text-[20px] font-medium leading-snug tracking-[-0.01em] text-text-heading transition-transform duration-300 group-hover:translate-x-1 md:text-[24px]">{q}</span>
+        <span className="font-display text-[18px] font-medium leading-snug tracking-[-0.01em] text-text-heading transition-transform duration-300 group-hover:translate-x-1 md:text-[21px]">{q}</span>
         <Plus className={`h-5 w-5 shrink-0 transition-[transform,color] duration-300 ${open ? "rotate-45 text-text-heading" : "text-text-subtle group-hover:text-text-heading"}`} />
       </button>
       <div className={`grid transition-[grid-template-rows] duration-400 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="overflow-hidden">
-          <p className="max-w-[720px] pb-7 text-[16px] leading-relaxed text-text-muted md:text-[17px]">{a}</p>
+          <p className="max-w-[720px] pb-7 text-[16px] leading-relaxed text-text-muted md:text-[16px]">{a}</p>
         </div>
       </div>
     </div>
@@ -148,7 +148,7 @@ function AskZee() {
       <div>
         <div className="flex items-center gap-3">
           <img src="/zee-bot-128.webp" alt="" width="48" height="48" className="h-12 w-12 rounded-full object-cover ring-1 ring-border-strong" />
-          <h2 id="ask-zee-title" className="font-display text-[26px] font-medium tracking-[-0.02em] text-text-heading">
+          <h2 id="ask-zee-title" className="font-display text-[22px] font-medium tracking-[-0.02em] text-text-heading">
             Ask Zee
           </h2>
         </div>
@@ -263,7 +263,7 @@ function FaqPage() {
             </nav>
 
             <div className="mt-12 hidden border-t border-border pt-8 lg:block">
-              <p className="font-display text-[20px] font-medium tracking-[-0.02em] text-text-heading">Still have a question?</p>
+              <p className="font-display text-[18px] font-medium tracking-[-0.02em] text-text-heading">Still have a question?</p>
               <p className="mt-2 text-[14px] leading-relaxed text-text-muted">Ask Zee for an instant answer, or talk to the team.</p>
               <div className="mt-5 border-t border-border">
                 <button
@@ -310,7 +310,7 @@ function FaqPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search questions, e.g. cost or support"
                 aria-label="Search questions"
-                className="w-full border-0 border-b border-border-strong bg-transparent py-4 pl-9 pr-12 text-[17px] text-text-heading placeholder:text-text-subtle/80 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
+                className="w-full border-0 border-b border-border-strong bg-transparent py-4 pl-9 pr-12 text-[16px] text-text-heading placeholder:text-text-subtle/80 transition-colors hover:border-text-subtle focus:border-text-heading focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
@@ -343,7 +343,7 @@ function FaqPage() {
 
               {filtered.length === 0 && (
                 <div className="py-4">
-                  <p className="font-display text-[22px] font-medium text-text-heading">No answers match “{query}”.</p>
+                  <p className="font-display text-[20px] font-medium text-text-heading">No answers match “{query}”.</p>
                   <p className="mt-2 text-[15px] text-text-muted">Zee, our AI assistant, can probably help.</p>
                   <button
                     type="button"

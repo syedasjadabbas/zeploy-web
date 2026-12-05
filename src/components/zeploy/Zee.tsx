@@ -568,7 +568,7 @@ export default function Zee() {
               {messages.length === 0 && (
                 <div className="flex flex-col items-center px-1 pt-1 text-center">
                   <ZeeAvatar size="lg" />
-                  <h3 className="mt-4 font-display text-[22px] font-semibold tracking-[-0.02em] text-text-heading">Hi, I&apos;m Zee</h3>
+                  <h3 className="mt-4 font-display text-[20px] font-semibold tracking-[-0.02em] text-text-heading">Hi, I&apos;m Zee</h3>
                   <p className="mt-2 max-w-[300px] text-[14px] leading-relaxed text-text-muted">
                     Ask me anything about Zeploy: our services, past projects, timelines or how to get started.
                   </p>
